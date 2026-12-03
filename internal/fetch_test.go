@@ -43,3 +43,13 @@ func TestValidateSource(t *testing.T) {
 	require.Error(t, ValidateSource("http", []byte("http://127.0.0.1:1/unreachable")))
 	require.Error(t, ValidateSource("http", []byte("not-a-feed")))
 }
+
+func TestValidateSourceRejectsSingBoxTransformerOptions(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = fmt.Fprintln(w, `{"outbounds":[]}`)
+	}))
+	defer server.Close()
+
+	err := ValidateSource("auto", []byte(server.URL+",singbox:unexpected"))
+	require.ErrorContains(t, err, "singbox transformer does not accept options")
+}

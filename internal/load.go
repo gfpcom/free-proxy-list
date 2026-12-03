@@ -60,6 +60,11 @@ func load(proto string, content []byte, validate bool) error {
 					return fmt.Errorf("line %d: invalid json transformer: %w", lineNumber, err)
 				}
 			}
+			if transformerName == "singbox" {
+				if err := validateSingBoxTransformerOptions(transformerOptions); err != nil {
+					return fmt.Errorf("line %d: invalid singbox transformer: %w", lineNumber, err)
+				}
+			}
 
 			var count int
 			if transformerName == "curl" {

@@ -75,6 +75,7 @@ func init() {
 	Transformers["mtproto"] = FromMTProto
 	Transformers["json"] = FromJSON
 	Transformers["clash"] = FromClash
+	Transformers["singbox"] = FromSingBox
 	Transformers["link"] = FromLinks
 	Transformers["list"] = FromList
 	Transformers["curl"] = FromCurl
@@ -931,11 +932,14 @@ type ClashProxy struct {
 	UUID              string            `yaml:"uuid,omitempty"`
 	AlterID           int               `yaml:"alterId,omitempty"`
 	Network           string            `yaml:"network,omitempty"`
+	PacketEncoding    string            `yaml:"packet-encoding,omitempty"`
 	TLS               bool              `yaml:"tls,omitempty"`
 	ServerName        string            `yaml:"servername,omitempty"`
 	SNI               string            `yaml:"sni,omitempty"`
 	Flow              string            `yaml:"flow,omitempty"`
 	ClientFingerprint string            `yaml:"client-fingerprint,omitempty"`
+	ALPN              []string          `yaml:"alpn,omitempty"`
+	AllowInsecure     bool              `yaml:"allow-insecure,omitempty"`
 	WSOpts            *ClashWSOpts      `yaml:"ws-opts,omitempty"`
 	GRPCOpts          *ClashGRPCOpts    `yaml:"grpc-opts,omitempty"`
 	H2Opts            *ClashH2Opts      `yaml:"h2-opts,omitempty"`
@@ -1096,6 +1100,15 @@ func buildVmessURL(proxy ClashProxy) string {
 	if proxy.ClientFingerprint != "" {
 		config["fp"] = proxy.ClientFingerprint
 	}
+	if len(proxy.ALPN) > 0 {
+		config["alpn"] = strings.Join(proxy.ALPN, ",")
+	}
+	if proxy.AllowInsecure {
+		config["allowInsecure"] = true
+	}
+	if proxy.PacketEncoding != "" {
+		config["packetEncoding"] = proxy.PacketEncoding
+	}
 
 	// Transport-specific settings
 	switch network {
@@ -1112,7 +1125,7 @@ func buildVmessURL(proxy ClashProxy) string {
 		if proxy.GRPCOpts != nil && proxy.GRPCOpts.ServiceName != "" {
 			config["path"] = proxy.GRPCOpts.ServiceName
 		}
-	case "h2":
+	case "h2", "http":
 		if proxy.H2Opts != nil {
 			if proxy.H2Opts.Path != "" {
 				config["path"] = proxy.H2Opts.Path
@@ -1165,6 +1178,15 @@ func buildVlessURL(proxy ClashProxy) string {
 	if proxy.ClientFingerprint != "" {
 		params.Set("fp", proxy.ClientFingerprint)
 	}
+	if len(proxy.ALPN) > 0 {
+		params.Set("alpn", strings.Join(proxy.ALPN, ","))
+	}
+	if proxy.AllowInsecure {
+		params.Set("allowInsecure", "1")
+	}
+	if proxy.PacketEncoding != "" {
+		params.Set("packetEncoding", proxy.PacketEncoding)
+	}
 
 	switch network {
 	case "ws":
@@ -1180,7 +1202,7 @@ func buildVlessURL(proxy ClashProxy) string {
 		if proxy.GRPCOpts != nil && proxy.GRPCOpts.ServiceName != "" {
 			params.Set("serviceName", proxy.GRPCOpts.ServiceName)
 		}
-	case "h2":
+	case "h2", "http":
 		if proxy.H2Opts != nil {
 			if proxy.H2Opts.Path != "" {
 				params.Set("path", proxy.H2Opts.Path)
@@ -1240,6 +1262,12 @@ func buildTrojanURL(proxy ClashProxy) string {
 	if proxy.ClientFingerprint != "" {
 		params.Set("fp", proxy.ClientFingerprint)
 	}
+	if len(proxy.ALPN) > 0 {
+		params.Set("alpn", strings.Join(proxy.ALPN, ","))
+	}
+	if proxy.AllowInsecure {
+		params.Set("allowInsecure", "1")
+	}
 
 	switch network {
 	case "ws":
@@ -1255,7 +1283,7 @@ func buildTrojanURL(proxy ClashProxy) string {
 		if proxy.GRPCOpts != nil && proxy.GRPCOpts.ServiceName != "" {
 			params.Set("serviceName", proxy.GRPCOpts.ServiceName)
 		}
-	case "h2":
+	case "h2", "http":
 		if proxy.H2Opts != nil {
 			if proxy.H2Opts.Path != "" {
 				params.Set("path", proxy.H2Opts.Path)

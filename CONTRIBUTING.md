@@ -51,6 +51,8 @@ Sometimes, a source provides data in a non-standard format. Our application uses
 
 See the [Transformer Reference](internal/transformers.md) for detailed behavior and configuration examples.
 
+Sing-box JSON and YAML configurations with proxy nodes in a top-level `outbounds` array use the `singbox` transformer, for example `https://example.net/sing-box.json,singbox`. It emits supported outbound nodes as proxy URIs; inbound configuration and unresolved templates are not imported.
+
 **URL Tokens:**
 
 You can use dynamic tokens in the source URLs to fetch lists that are generated based on the current date and time. The application will replace these tokens with the current values.

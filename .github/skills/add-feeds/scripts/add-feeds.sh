@@ -135,7 +135,7 @@ while IFS= read -r manifest_line || [[ -n "$manifest_line" ]]; do
 
 	transformer_name="${transformer_spec%%:*}"
 	case "$transformer_name" in
-		""|raw|base64|mtproto|json|clash|link|curl) ;;
+		""|raw|base64|mtproto|json|clash|singbox|link|curl) ;;
 		*)
 			printf 'Line %s: transformer "%s" is not registered by this project.\n' "$line_number" "$transformer_name" >&2
 			has_errors=true
@@ -205,7 +205,7 @@ while IFS= read -r manifest_line || [[ -n "$manifest_line" ]]; do
 			continue
 		fi
 	fi
-	if [[ "$transformer_name" == curl || "$transformer_name" == json || "$transformer_name" == mtproto || "$parser_type" == Split ]]; then
+	if [[ "$transformer_name" == curl || "$transformer_name" == json || "$transformer_name" == mtproto || "$transformer_name" == singbox || "$parser_type" == Split ]]; then
 		validation_dir="$temp_dir/transformer-validation-$line_number"
 		mkdir -p "$validation_dir/sources"
 		printf '%s\n' "$source_entry" > "$validation_dir/sources/$protocol.txt"
@@ -215,14 +215,14 @@ while IFS= read -r manifest_line || [[ -n "$manifest_line" ]]; do
 			continue
 		fi
 	fi
-	if [[ "$transformer_name" != curl && "$transformer_name" != json && "$transformer_name" != mtproto && "$parser_type" != Split ]] && ! matches_expected_format "$preview_file" "$parser_type" "$transformer_name"; then
+	if [[ "$transformer_name" != curl && "$transformer_name" != json && "$transformer_name" != mtproto && "$transformer_name" != singbox && "$parser_type" != Split ]] && ! matches_expected_format "$preview_file" "$parser_type" "$transformer_name"; then
 		printf 'Line %s: response sample does not match the configured format.\n' "$line_number" >&2
 		has_errors=true
 		continue
 	fi
 
 	printf 'Validated %s: %s\n' "$protocol" "$source_entry"
-	if [[ "$transformer_name" != curl && "$transformer_name" != json ]]; then
+	if [[ "$transformer_name" != curl && "$transformer_name" != json && "$transformer_name" != singbox ]]; then
 		sed -n '1,4p' "$preview_file" | cut -c1-180 | sed 's/^/  /'
 	fi
 	if [[ "$transformer_name" == link ]]; then
