@@ -83,6 +83,17 @@ func TestParseMTProtoProxyURLRejectsInvalidLinks(t *testing.T) {
 	}
 }
 
+func TestParseProxyURLPreservesSingBoxProtocolOptions(t *testing.T) {
+	for _, line := range []string{
+		"hy2://password@8.8.8.8:443?alpn=h3&sni=example.com",
+		"tuic://uuid:password@8.8.8.8:443?alpn=h3&congestion_control=bbr",
+	} {
+		proxy, err := ParseProxyURL("auto", line)
+		require.NoError(t, err)
+		require.Equal(t, line, proxy.String())
+	}
+}
+
 func TestParseIPv4Auth(t *testing.T) {
 	parser, err := GetParser("IPv4Auth")
 	require.NoError(t, err)

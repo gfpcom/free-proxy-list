@@ -197,6 +197,9 @@ func ParseProxyURL(proto, proxyURL string) (*Proxy, error) {
 
 		it.Passwd, _ = u.User.Password()
 		it.Protocol = scheme
+		if scheme == "hy2" || scheme == "tuic" {
+			it.Opaque = strings.TrimPrefix(u.String(), scheme+"://")
+		}
 	}
 
 	if isIPLiteralCandidate(it.IP) && net.ParseIP(it.IP) == nil {

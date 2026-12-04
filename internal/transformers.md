@@ -70,6 +70,15 @@ Reads a Clash YAML document and converts its `proxies` entries into proxy URI li
 https://example.net/config.yaml,clash
 ```
 
+## `singbox`
+
+Reads a Sing-box JSON or YAML configuration and converts supported entries from its top-level `outbounds` array into proxy URI lines. It supports `shadowsocks`/`ss`, `vmess`, `vless`, `trojan`, `hysteria2`, `tuic`, `socks`, and representable `http`/`https` outbounds. `inbounds`, routing groups, templates, unresolved `${...}` values, unsupported outbound types, and records whose options cannot be represented without losing meaning are excluded. Supported TLS/SNI, uTLS fingerprint, Reality, ALPN, WebSocket, HTTP, gRPC, packet encoding, and protocol-specific Hysteria2/TUIC options are preserved. Private, loopback, link-local, and unspecified IP literals, plus `localhost` and `.local` names, are rejected. The transformer accepts no options, limits input and output to 50 MiB, and selects at most 100,000 outbounds.
+
+```text
+https://example.net/sing-box.json,singbox
+https://example.net/sing-box.yaml,singbox
+```
+
 ## `link`
 
 Finds HTTP(S) links in the response, optionally selects links by a case-sensitive substring, fetches each unique child URL, transforms its body, and combines the results. It is intended for index pages or README files linking to actual feed files.
