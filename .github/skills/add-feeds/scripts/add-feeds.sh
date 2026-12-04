@@ -4,34 +4,110 @@ set -euo pipefail
 usage() {
 	cat <<'EOF'
 Usage: add-feeds.sh [--apply] <manifest.tsv>
+       add-feeds.sh [--apply] --issue <#id> <manifest.tsv>
+       add-feeds.sh [--apply] <#id> <manifest.tsv>
 
 Manifest rows contain a source filename stem and a complete source entry,
 separated by one tab. Without --apply, the script only validates and previews.
+An optional third column binds an issue-linked entry to a candidate path.
+Quote an issue reference beginning with # so the shell does not treat it as a comment.
 
 Examples:
   http<TAB>https://example.com/http.txt,,ColonURL
   auto<TAB>https://example.com/subscription.txt,base64
+  add-feeds.sh --apply --issue '#136' candidates.tsv
 EOF
 }
 
 apply=false
-case "${1:-}" in
-	-h|--help) usage; exit 0 ;;
-	--apply) apply=true; shift ;;
-	--dry-run) shift ;;
-esac
+issue_ref=""
+declare -a positional=()
+while (( $# > 0 )); do
+	case "$1" in
+		-h|--help) usage; exit 0 ;;
+		--apply) apply=true ;;
+		--dry-run) ;;
+		--issue)
+			(( $# >= 2 )) || { printf '%s\n' '--issue requires an issue number such as #136.' >&2; exit 2; }
+			issue_ref="$2"
+			shift
+			;;
+		--*) printf 'Unknown option: %s\n' "$1" >&2; usage >&2; exit 2 ;;
+		*) positional+=("$1") ;;
+	esac
+	shift
+done
 
-if [[ $# -ne 1 || ! -f "$1" ]]; then
+if [[ ${#positional[@]} -eq 2 && -z "$issue_ref" ]]; then
+	issue_ref="${positional[0]}"
+	manifest="${positional[1]}"
+elif [[ ${#positional[@]} -eq 1 ]]; then
+	manifest="${positional[0]}"
+elif [[ ${#positional[@]} -eq 0 ]]; then
+	manifest=""
+else
 	usage >&2
 	exit 2
 fi
-manifest="$1"
 
-command -v curl >/dev/null
-command -v base64 >/dev/null
+if [[ -z "$manifest" || ! -f "$manifest" ]]; then
+	usage >&2
+	exit 2
+fi
+if [[ -n "$issue_ref" ]]; then
+	issue_number="${issue_ref#\#}"
+	if ! [[ "$issue_number" =~ ^[1-9][0-9]*$ ]]; then
+		printf 'Issue must be a positive number optionally prefixed with #.\n' >&2
+		exit 2
+	fi
+fi
+
+for required_command in curl base64 jq; do
+	if ! command -v "$required_command" >/dev/null; then
+		printf '%s is required.\n' "$required_command" >&2
+		exit 2
+	fi
+done
+if [[ -n "$issue_ref" ]]; then
+	if ! command -v gh >/dev/null; then
+		printf 'gh is required for issue-linked imports.\n' >&2
+		exit 2
+	fi
+fi
 
 root_dir="$(git rev-parse --show-toplevel)"
 source_dir="$root_dir/sources"
+candidate_db="$root_dir/proxy-feed-candidates.json"
+script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+source "$script_dir/../../feed-candidates-db.sh"
+candidate_data="$(feed_candidates_db_read "$candidate_db")" || exit 1
+candidate_record=""
+if [[ -n "$issue_ref" ]]; then
+	issue_json="$(gh issue view "$issue_number" --json number,title,body,state,url)"
+	if [[ "$(jq -r '.number' <<< "$issue_json")" != "$issue_number" ]]; then
+		printf 'GitHub returned a different issue than requested (#%s).\n' "$issue_number" >&2
+		exit 1
+	fi
+	if [[ "$(jq -r '.state' <<< "$issue_json")" != "OPEN" ]]; then
+		printf 'Issue #%s is not open; refusing to import its candidate.\n' "$issue_number" >&2
+		exit 1
+	fi
+	candidate_record="$(jq -c --argjson issue_number "$issue_number" '
+		[.candidates[] | select(.tracking_issue.number == $issue_number)]
+	' <<< "$candidate_data")"
+	if [[ "$(jq 'length' <<< "$candidate_record")" -ne 1 ]]; then
+		printf 'Issue #%s is not linked from the feed candidate database.\n' "$issue_number" >&2
+		exit 1
+	fi
+	candidate_record="$(jq -c '.[0]' <<< "$candidate_record")"
+	candidate_repository="$(jq -r '.repository // empty' <<< "$candidate_record")"
+	issue_body="$(jq -r '.body // ""' <<< "$issue_json")"
+	expected_marker="<!-- feed-candidate:${candidate_repository,,} -->"
+	if [[ -z "$candidate_repository" || "$issue_body" != *"$expected_marker"* ]]; then
+		printf 'Issue #%s does not match its candidate database record.\n' "$issue_number" >&2
+		exit 1
+	fi
+fi
 timeout_seconds="${ADD_FEEDS_TIMEOUT:-20}"
 max_bytes="${ADD_FEEDS_MAX_BYTES:-31457280}"
 if ! [[ "$timeout_seconds" =~ ^[1-9][0-9]*$ && "$max_bytes" =~ ^[1-9][0-9]*$ ]]; then
@@ -43,6 +119,7 @@ temp_dir="$(mktemp -d)"
 trap 'rm -rf "$temp_dir"' EXIT
 
 declare -a validated_entries=()
+declare -a duplicate_paths=()
 declare -A seen_urls=()
 has_errors=false
 
@@ -94,13 +171,30 @@ while IFS= read -r manifest_line || [[ -n "$manifest_line" ]]; do
 	manifest_line="${manifest_line%$'\r'}"
 	[[ -z "$manifest_line" || "$manifest_line" == \#* ]] && continue
 
-	if [[ "$manifest_line" != *$'\t'* || "${manifest_line#*$'\t'}" == *$'\t'* ]]; then
-		printf 'Line %s: expected exactly two tab-separated columns.\n' "$line_number" >&2
+	if [[ "$manifest_line" != *$'\t'* ]]; then
+		printf 'Line %s: expected protocol and source-entry columns separated by a tab.\n' "$line_number" >&2
 		has_errors=true
 		continue
 	fi
 	protocol="${manifest_line%%$'\t'*}"
-	source_entry="${manifest_line#*$'\t'}"
+	manifest_remainder="${manifest_line#*$'\t'}"
+	candidate_path=""
+	if [[ "$manifest_remainder" == *$'\t'* ]]; then
+		source_entry="${manifest_remainder%%$'\t'*}"
+		candidate_path="${manifest_remainder#*$'\t'}"
+		if [[ "$candidate_path" == *$'\t'* ]]; then
+			printf 'Line %s: expected at most three tab-separated columns.\n' "$line_number" >&2
+			has_errors=true
+			continue
+		fi
+	else
+		source_entry="$manifest_remainder"
+	fi
+	if [[ -n "$candidate_path" && -z "$issue_ref" ]]; then
+		printf 'Line %s: candidate-path mapping requires an issue reference.\n' "$line_number" >&2
+		has_errors=true
+		continue
+	fi
 	if ! [[ "$protocol" =~ ^[a-z0-9][a-z0-9_-]*$ ]] || [[ ! -f "$source_dir/$protocol.txt" ]]; then
 		printf 'Line %s: unsupported or missing source file for protocol "%s".\n' "$line_number" "$protocol" >&2
 		has_errors=true
@@ -132,6 +226,37 @@ while IFS= read -r manifest_line || [[ -n "$manifest_line" ]]; do
 		has_errors=true
 		continue
 	fi
+	if [[ -n "$issue_ref" ]]; then
+		candidate_paths_json="$(jq -c '.candidate_paths' <<< "$candidate_record")"
+		candidate_paths_count="$(jq 'length' <<< "$candidate_paths_json")"
+		if (( candidate_paths_count > 0 )); then
+			if [[ -z "$candidate_path" ]]; then
+				while IFS= read -r known_path; do
+					if [[ "$url" == *"/$known_path" ]]; then
+						if [[ -n "$candidate_path" && "$candidate_path" != "$known_path" ]]; then
+							printf 'Line %s: source URL matches multiple candidate paths; specify the path column.\n' "$line_number" >&2
+							has_errors=true
+							candidate_path=""
+							break
+						fi
+						candidate_path="$known_path"
+					fi
+				done < <(jq -r '.[]' <<< "$candidate_paths_json")
+				if [[ -z "$candidate_path" && "$candidate_paths_count" -eq 1 ]]; then
+					candidate_path="$(jq -r '.[0]' <<< "$candidate_paths_json")"
+				elif [[ -z "$candidate_path" ]]; then
+					printf 'Line %s: specify a candidate path in the third column for issue #%s.\n' "$line_number" "$issue_number" >&2
+					has_errors=true
+					continue
+				fi
+			fi
+			if ! jq -e --arg path "$candidate_path" 'any(.[]; . == $path)' >/dev/null <<< "$candidate_paths_json"; then
+				printf 'Line %s: candidate path is not listed in issue #%s: %s\n' "$line_number" "$issue_number" "$candidate_path" >&2
+				has_errors=true
+				continue
+			fi
+		fi
+	fi
 
 	transformer_name="${transformer_spec%%:*}"
 	case "$transformer_name" in
@@ -160,6 +285,9 @@ while IFS= read -r manifest_line || [[ -n "$manifest_line" ]]; do
 	source_key="$protocol"$'\t'"$url"
 	if [[ -n "${seen_urls[$source_key]:-}" ]] || source_url_exists "$protocol" "$url"; then
 		printf 'Line %s: duplicate source URL for %s, skipped: %s\n' "$line_number" "$protocol" "$url"
+		if [[ -n "$issue_ref" && -n "$candidate_path" ]]; then
+			duplicate_paths+=("$candidate_path")
+		fi
 		continue
 	fi
 	seen_urls["$source_key"]=1
@@ -228,14 +356,75 @@ while IFS= read -r manifest_line || [[ -n "$manifest_line" ]]; do
 	if [[ "$transformer_name" == link ]]; then
 		printf '  Note: inspect linked child feeds and their formats manually.\n'
 	fi
-	validated_entries+=("$protocol"$'\t'"$source_entry")
+	validated_entries+=("$protocol"$'\t'"$source_entry"$'\t'"$candidate_path")
 done < "$manifest"
 
 if [[ "$has_errors" == true ]]; then
 	printf 'No entries were written because at least one manifest row failed validation.\n' >&2
 	exit 1
 fi
+
+update_candidate_database() {
+	local imports_json="$1"
+	local imported_paths_json="$2"
+	local duplicate_paths_json="$3"
+	local timestamp updated_candidate_data status
+	timestamp="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+	updated_candidate_data="$(jq \
+		--argjson issue_number "$issue_number" \
+		--argjson imports "$imports_json" \
+		--argjson imported_paths "$imported_paths_json" \
+		--argjson duplicate_paths "$duplicate_paths_json" \
+		--arg timestamp "$timestamp" '
+		.candidates |= map(
+			if .tracking_issue.number == $issue_number then
+				. as $record
+				| ((($record.imported_paths // []) + $imported_paths) | unique) as $all_imported_paths
+				| ((($record.duplicate_paths // []) + $duplicate_paths) | unique) as $all_duplicate_paths
+				| (($record.imported_sources // []) + $imports) as $all_imports
+				| .imported_paths = $all_imported_paths
+				| .duplicate_paths = $all_duplicate_paths
+				| .imported_sources = $all_imports
+				| .last_reviewed_at = $timestamp
+				| if ($imports | length) > 0 then .last_imported_at = $timestamp else . end
+				| .status = (
+					if ($record.candidate_paths | length) == 0
+						or all($record.candidate_paths[]; . as $path | (($all_imported_paths + $all_duplicate_paths) | index($path)) != null)
+					then
+						if ($all_imports | length) > 0 then "awaiting_pr" else "reviewed" end
+					else "partial" end
+				)
+				| .decision = (
+					if .status == "awaiting_pr"
+					then "Validated source entries are added or already registered; newly added entries are awaiting pull request."
+					elif .status == "reviewed"
+					then "Duplicate: candidate source URL(s) are already registered."
+					else "Some candidate paths are already registered or added to sources; remaining paths still need review."
+					end
+				)
+			else .
+			end
+		)
+	' <<< "$candidate_data")"
+	if ! feed_candidates_db_validate "$updated_candidate_data"; then
+		printf 'Sources were updated, but candidate database validation failed for issue #%s; manual reconciliation is required.\n' "$issue_number" >&2
+		return 1
+	fi
+	if ! feed_candidates_db_write "$candidate_db" "$updated_candidate_data"; then
+		printf 'Sources were updated, but candidate database write failed for issue #%s; manual reconciliation is required.\n' "$issue_number" >&2
+		return 1
+	fi
+	candidate_data="$updated_candidate_data"
+	status="$(jq -r --argjson issue_number "$issue_number" '.candidates[] | select(.tracking_issue.number == $issue_number) | .status' <<< "$candidate_data")"
+	printf 'Updated candidate database for issue #%s: %s\n' "$issue_number" "$status"
+}
+
 if (( ${#validated_entries[@]} == 0 )); then
+	if [[ -n "$issue_ref" && "$apply" == true && ${#duplicate_paths[@]} -gt 0 ]]; then
+		duplicate_paths_json="$(printf '%s\n' "${duplicate_paths[@]}" | jq -R . | jq -s 'unique')"
+		update_candidate_database '[]' '[]' "$duplicate_paths_json"
+		exit $?
+	fi
 	printf 'No new feed entries to add.\n'
 	exit 0
 fi
@@ -245,13 +434,43 @@ if [[ "$apply" == false ]]; then
 	exit 0
 fi
 
+declare -a imported_records=()
+declare -A imported_path_set=()
 for validated_entry in "${validated_entries[@]}"; do
 	protocol="${validated_entry%%$'\t'*}"
-	source_entry="${validated_entry#*$'\t'}"
+	entry_remainder="${validated_entry#*$'\t'}"
+	source_entry="${entry_remainder%%$'\t'*}"
+	candidate_path="${entry_remainder#*$'\t'}"
 	destination="$source_dir/$protocol.txt"
 	if [[ -s "$destination" && "$(tail -c 1 "$destination" | wc -l)" -eq 0 ]]; then
 		printf '\n' >> "$destination"
 	fi
 	printf '%s\n' "$source_entry" >> "$destination"
 	printf 'Added %s to %s\n' "$source_entry" "$destination"
+	if [[ -n "$issue_ref" ]]; then
+		imported_records+=("$(jq -cn \
+			--arg protocol "$protocol" \
+			--arg source_entry "$source_entry" \
+			--arg candidate_path "$candidate_path" \
+			--arg imported_at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+			'{protocol:$protocol,source_entry:$source_entry,candidate_path:($candidate_path | if . == "" then null else . end),imported_at:$imported_at}')")
+		if [[ -n "$candidate_path" ]]; then
+			imported_path_set["$candidate_path"]=1
+		fi
+	fi
 done
+
+if [[ -n "$issue_ref" ]]; then
+	imports_json="$(printf '%s\n' "${imported_records[@]}" | jq -s '.')"
+	if (( ${#imported_path_set[@]} > 0 )); then
+		imported_paths_json="$(printf '%s\n' "${!imported_path_set[@]}" | jq -R . | jq -s .)"
+	else
+		imported_paths_json='[]'
+	fi
+	if (( ${#duplicate_paths[@]} > 0 )); then
+		duplicate_paths_json="$(printf '%s\n' "${duplicate_paths[@]}" | jq -R . | jq -s 'unique')"
+	else
+		duplicate_paths_json='[]'
+	fi
+	update_candidate_database "$imports_json" "$imported_paths_json" "$duplicate_paths_json"
+fi
