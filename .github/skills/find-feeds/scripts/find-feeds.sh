@@ -164,17 +164,19 @@ save_todo_data() {
 }
 
 create_pending_issue() {
-	local record="$1"
+	local records="$1"
 	local issue_catalog="$2"
-	local url repository paths pushed category label title marker issue_url issue_number issue_body
-	url="$(jq -r '.url' <<< "$record")"
-	repository="$(jq -r '.repository // .url' <<< "$record")"
-	paths="$(jq -r '(.candidate_paths // []) | join(", ")' <<< "$record")"
-	pushed="$(jq -r '.last_pushed_utc // "N/A"' <<< "$record")"
-	category="$(jq -r '.category // "triage"' <<< "$record")"
+	local record_count category label title marker issue_url issue_number issue_body candidate_rows candidate_urls
+	record_count="$(jq 'length' <<< "$records")"
+	(( record_count > 0 )) || return 0
+	category="$(jq -r '.[0].category // "triage"' <<< "$records")"
 	label="$(category_label "$category")"
-	title="[$(category_title "$category")] Review feed candidate: $repository"
-	marker="<!-- feed-candidate:${repository,,} -->"
+	if (( record_count == 1)); then
+		title="[$(category_title "$category")] Review feed candidate: $(jq -r '.[0].repository // .[0].url' <<< "$records")"
+	else
+		title="[$(category_title "$category")] Review feed candidate batch (${record_count} candidates)"
+	fi
+	marker="<!-- feed-candidate-batch:${category}:$(jq -r '.[0].repository // .[0].url' <<< "$records" | tr '[:upper:]' '[:lower:]') -->"
 
 	if [[ "$dry_run" == true ]]; then
 		printf 'Would create [%s] %s\n' "$label" "$title"
@@ -183,29 +185,41 @@ create_pending_issue() {
 
 	ensure_category_label "$category"
 	issue_url="$(jq -r --arg marker "$marker" '[.[] | select((.body // "") | contains($marker))][0].url // empty' <<< "$issue_catalog")"
+	if [[ -z "$issue_url" && "$record_count" == 1 ]]; then
+		local legacy_marker
+		legacy_marker="<!-- feed-candidate:$(jq -r '.[0].repository // .[0].url' <<< "$records" | tr '[:upper:]' '[:lower:]') -->"
+		issue_url="$(jq -r --arg marker "$legacy_marker" '[.[] | select((.body // "") | contains($marker))][0].url // empty' <<< "$issue_catalog")"
+	fi
 	if [[ -z "$issue_url" ]]; then
-		issue_body="$(printf '## Feed candidate\n\n- Candidate URL: %s\n- Repository: %s\n- Last pushed (UTC): %s\n- Candidate data path(s): %s\n- Category: %s\n\nThis category is based on the recorded repository/path metadata and is provisional. The feed content, reachability, uniqueness, and parser support have not yet been validated.\n\n- [ ] Verify the candidate is a reachable proxy feed\n- [ ] Inspect and classify its content/protocol\n- [ ] Check for duplicate coverage\n- [ ] Confirm parser/transformer support before import\n\n%s\n' \
-			"$url" "$repository" "$pushed" "${paths:-N/A}" "$(category_title "$category")" "$marker")"
+		candidate_rows="$(jq -r '.[] |
+			"| " + (.repository // .url) +
+			" | " + (.last_pushed_utc // "N/A") +
+			" | " + (((.candidate_paths // []) | join("<br>")) // "N/A") +
+			" | " + (.url // "") + " |"
+		' <<< "$records")"
+		issue_body="$(printf '## Feed candidates\n\n| Repository | Last pushed (UTC) | Candidate data path(s) | URL |\n|---|---|---|---|\n%s\n\nThis batch is based on the recorded repository/path metadata and is provisional. The feed content, reachability, uniqueness, and parser support have not yet been validated.\n\n- [ ] Verify each candidate is a reachable proxy feed\n- [ ] Inspect and classify each content/protocol\n- [ ] Check for duplicate coverage between candidates\n- [ ] Confirm parser/transformer support before import\n\n%s\n' \
+			"$candidate_rows" "$marker")"
 		if ! issue_url="$(run_gh issue create --repo "$repo_slug" --title "$title" --body "$issue_body" --label "$label")"; then
-			printf 'Failed to create a tracking issue for %s.\n' "$url" >&2
+			printf 'Failed to create a tracking issue for %d candidates.\n' "$record_count" >&2
 			return 1
 		fi
 	fi
 	issue_number="${issue_url##*/}"
-	todo_data="$(jq --arg url "$url" --arg issue_url "$issue_url" --argjson issue_number "$issue_number" '
+	candidate_urls="$(jq -c '[.[].url]' <<< "$records")"
+	todo_data="$(jq --argjson candidate_urls "$candidate_urls" --arg issue_url "$issue_url" --argjson issue_number "$issue_number" '
 		.candidates |= map(
-			if .url == $url and .status == "pending" then
+			if ((.url as $url | $candidate_urls | index($url)) != null) and .status == "pending" then
 				.tracking_issue = {number: $issue_number, url: $issue_url}
 			else .
 			end
 		)
 	' <<< "$todo_data")"
 	if ! save_todo_data "$todo_data"; then
-		printf 'Tracking issue %s exists, but TODO database could not be updated for %s.\n' \
-			"$issue_url" "$url" >&2
+		printf 'Tracking issue %s exists, but TODO database could not be updated for its candidate batch.\n' \
+			"$issue_url" >&2
 		return 1
 	fi
-	printf 'Tracked %s with %s.\n' "$url" "$issue_url"
+	printf 'Tracked %d candidate(s) with %s.\n' "$record_count" "$issue_url"
 }
 
 if [[ "$create_pending_issues" == true ]]; then
@@ -214,16 +228,24 @@ if [[ "$create_pending_issues" == true ]]; then
 		printf 'No pending candidates without tracking issues in proxy-feed-candidates.json.\n'
 		exit 0
 	fi
+	declare -A pending_categories=()
+	for record in "${pending_records[@]}"; do
+		category="$(jq -r '.category // "triage"' <<< "$record")"
+		pending_categories["$category"]="${pending_categories[$category]:-}"$'\n'"$record"
+	done
 	if [[ "$dry_run" == true ]]; then
-		for record in "${pending_records[@]}"; do
-			create_pending_issue "$record" '[]'
-		done
+		issue_catalog='[]'
 	else
 		issue_catalog="$(run_gh issue list --repo "$repo_slug" --state all --limit 1000 --json number,title,body,url)"
-		for record in "${pending_records[@]}"; do
-			create_pending_issue "$record" "$issue_catalog"
-		done
 	fi
+	for category in "${!pending_categories[@]}"; do
+		mapfile -t category_records <<< "${pending_categories[$category]}"
+		category_records=("${category_records[@]:1}")
+		for ((batch_start=0; batch_start<${#category_records[@]}; batch_start+=10)); do
+			batch_records="$(printf '%s\n' "${category_records[@]:batch_start:10}" | jq -sc '.')"
+			create_pending_issue "$batch_records" "$issue_catalog"
+		done
+	done
 	exit 0
 fi
 
@@ -547,22 +569,29 @@ if (( ${#rows[@]} == 0 )); then
 fi
 
 if [[ "$dry_run" == true ]]; then
+	declare -A dry_batches=()
 	for index in "${!rows[@]}"; do
 		category="$(classify_candidate "${repositories[$index]}" "${candidate_paths[$index]}")"
-		jq -cn \
+		candidate_record="$(jq -cn \
 			--arg repository "${repositories[$index]}" \
 			--arg pushed_date "${pushed_dates[$index]}" \
 			--arg paths "${candidate_paths[$index]}" \
 			--arg category "$category" \
-			'{repository:$repository, url:("https://github.com/" + $repository), last_pushed_utc:$pushed_date, candidate_paths:($paths | split(", ")), status:"pending", category:$category, tracking_issue:null, source_issue:null}' \
-			| {
-				printf 'Would create [%s] [%s] Review feed candidate: %s\n' \
-					"$(category_label "$category")" "$(category_title "$category")" "${repositories[$index]}"
-				cat
-			}
+			'{repository:$repository, url:("https://github.com/" + $repository), last_pushed_utc:$pushed_date, candidate_paths:($paths | split(", ")), status:"pending", category:$category, tracking_issue:null, source_issue:null}')"
+		dry_batches["$category"]="${dry_batches[$category]:-}"$'\n'"$candidate_record"
+	done
+	for category in "${!dry_batches[@]}"; do
+		mapfile -t category_records <<< "${dry_batches[$category]}"
+		category_records=("${category_records[@]:1}")
+		for ((batch_start=0; batch_start<${#category_records[@]}; batch_start+=10)); do
+			batch_records="$(printf '%s\n' "${category_records[@]:batch_start:10}" | jq -sc '.')"
+			create_pending_issue "$batch_records" '[]'
+			printf '%s\n' "$batch_records" | jq -c '.[]'
+		done
 	done
 else
 	issue_catalog="$(run_gh issue list --repo "$repo_slug" --state all --limit 1000 --json number,title,body,url)"
+	declare -A discovered_batches=()
 	for index in "${!rows[@]}"; do
 		repository="${repositories[$index]}"
 		category="$(classify_candidate "$repository" "${candidate_paths[$index]}")"
@@ -587,8 +616,16 @@ else
 			printf 'Could not add %s to the TODO database; refusing to create its issue.\n' "$repository" >&2
 			exit 1
 		fi
-		if ! create_pending_issue "$candidate_record" "$issue_catalog"; then
-			exit 1
-		fi
+		discovered_batches["$category"]="${discovered_batches[$category]:-}"$'\n'"$candidate_record"
+	done
+	for category in "${!discovered_batches[@]}"; do
+		mapfile -t category_records <<< "${discovered_batches[$category]}"
+		category_records=("${category_records[@]:1}")
+		for ((batch_start=0; batch_start<${#category_records[@]}; batch_start+=10)); do
+			batch_records="$(printf '%s\n' "${category_records[@]:batch_start:10}" | jq -sc '.')"
+			if ! create_pending_issue "$batch_records" "$issue_catalog"; then
+				exit 1
+			fi
+		done
 	done
 fi
