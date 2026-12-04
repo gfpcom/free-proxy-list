@@ -143,3 +143,4 @@ https://raw.githubusercontent.com/gnxD3RfTT2WE/crawler-proxy-list/HEAD/http.txt,
 https://raw.githubusercontent.com/gnxD3RfTT2WE/global-proxy-list/HEAD/http.txt,,ColonURL
 https://raw.githubusercontent.com/gnxD3RfTT2WE/proxies-st-free/HEAD/http.txt,,ColonURL
 https://raw.githubusercontent.com/gnxD3RfTT2WE/proxy-feed/HEAD/http.txt,,ColonURL
+https://raw.githubusercontent.com/Jametkudasigan/proxy-globe/refs/heads/main/data/proxies.json,json:path=$.proxies[*];host=ip;port=port
