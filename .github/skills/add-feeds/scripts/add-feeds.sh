@@ -3,30 +3,32 @@ set -euo pipefail
 
 usage() {
 	cat <<'EOF'
-Usage: add-feeds.sh [--apply] <manifest.tsv>
-       add-feeds.sh [--apply] --issue <#id> <manifest.tsv>
-       add-feeds.sh [--apply] <#id> <manifest.tsv>
+Usage: bash add-feeds.sh [--dry-run] <manifest.tsv>
+       bash add-feeds.sh [--dry-run] <issue-id> <manifest.tsv>
 
 Manifest rows contain a source filename stem and a complete source entry,
-separated by one tab. Without --apply, the script only validates and previews.
+separated by one tab. Validated entries are applied by default; use --dry-run
+to validate and preview without writing changes.
 An optional third column binds an issue-linked entry to a candidate path.
-Quote an issue reference beginning with # so the shell does not treat it as a comment.
+Issue IDs may optionally start with #; quote them if they do.
+Legacy --apply and --issue options remain accepted.
 
 Examples:
   http<TAB>https://example.com/http.txt,,ColonURL
   auto<TAB>https://example.com/subscription.txt,base64
-  add-feeds.sh --apply --issue '#136' candidates.tsv
+  bash add-feeds.sh 136 candidates.tsv
+  bash add-feeds.sh --dry-run 136 candidates.tsv
 EOF
 }
 
-apply=false
+apply=true
 issue_ref=""
 declare -a positional=()
 while (( $# > 0 )); do
 	case "$1" in
 		-h|--help) usage; exit 0 ;;
 		--apply) apply=true ;;
-		--dry-run) ;;
+		--dry-run) apply=false ;;
 		--issue)
 			(( $# >= 2 )) || { printf '%s\n' '--issue requires an issue number such as #136.' >&2; exit 2; }
 			issue_ref="$2"
@@ -458,7 +460,7 @@ if (( ${#validated_entries[@]} == 0 )); then
 fi
 
 if [[ "$apply" == false ]]; then
-	printf 'Dry run only: %s entries passed preflight. Re-run with --apply to append them.\n' "${#validated_entries[@]}"
+	printf 'Dry run only: %s entries passed preflight. Re-run without --dry-run to apply them.\n' "${#validated_entries[@]}"
 	exit 0
 fi
 
