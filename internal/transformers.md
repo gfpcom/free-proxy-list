@@ -52,6 +52,13 @@ https://example.net/proxies.json,json:path=$[*];uri=proxy
 https://example.net/http.json,json:path=$.proxies[*];endpoint=$
 ```
 
+For MTProto feeds, map a URI field or assemble the Telegram link from its server, port, and secret fields. MTProto records are validated by the standard parser and emitted as canonical `tg://proxy` URIs:
+
+```text
+https://example.net/mtproto.json,json:path=$[*];uri=link
+https://example.net/mtproto.json,json:path=$[*];server=server;port=port;secret=secret
+```
+
 Or assemble an endpoint from record fields. If `scheme` is omitted, the configured source protocol is supplied by the normal parser:
 
 ```text
@@ -60,7 +67,7 @@ https://example.net/http-proxies.json,json:path=$[*];host=ip;port=port
 https://example.net/country-groups.json,json:path=$.countries.*[*];scheme=protocol;host=ip;port=port
 ```
 
-Paths support object fields, numeric array indexes, array wildcards (`[*]`), and object-value wildcards (`.*`). Object wildcard values are visited in sorted key order. Exactly one mapping is required: `uri`, `endpoint`, or `host` plus `port` and an optional `scheme`. URI and endpoint fields must be strings; endpoints must be valid `IP:PORT` values. Host and scheme fields must be strings; ports may be integer JSON numbers or digit-only strings from 1 through 65535. Records with missing or invalid values are skipped. Invalid transformer options fail source validation. JSON is limited to 50 MiB and 100,000 selected records; malformed, trailing, or oversized JSON produces no output.
+Paths support object fields, numeric array indexes, array wildcards (`[*]`), and object-value wildcards (`.*`). Object wildcard values are visited in sorted key order. Exactly one mapping is required: `uri`, `endpoint`, `host` plus `port` and an optional `scheme`, or MTProto `server`, `port`, and `secret`. URI, endpoint, host, scheme, server, and secret fields must be strings; endpoints must be valid `IP:PORT` values. Ports may be integer JSON numbers or digit-only strings from 1 through 65535. MTProto URIs are validated and canonicalized by the standard parser. Records with missing or invalid values are skipped, and duplicate output lines are removed. Invalid transformer options fail source validation. JSON is limited to 50 MiB and 100,000 selected records; malformed, trailing, or oversized JSON produces no output.
 
 ## `clash`
 

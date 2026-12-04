@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"net"
+	"net/url"
 	"sort"
 	"strconv"
 	"strings"
@@ -25,6 +26,8 @@ type jsonTransformerConfig struct {
 	host        []string
 	port        []string
 	scheme      []string
+	server      []string
+	secret      []string
 }
 
 func FromJSON(data []byte, options string) []byte {
@@ -62,11 +65,16 @@ func FromJSON(data []byte, options string) []byte {
 	}
 
 	var output bytes.Buffer
+	seen := make(map[string]struct{}, len(records))
 	for _, record := range records {
 		line, ok := transformJSONRecord(record, config)
 		if !ok {
 			continue
 		}
+		if _, exists := seen[line]; exists {
+			continue
+		}
+		seen[line] = struct{}{}
 		output.WriteString(line)
 		output.WriteByte('\n')
 	}
@@ -88,7 +96,7 @@ func parseJSONTransformerOptions(options string) (jsonTransformerConfig, error) 
 			return config, fmt.Errorf("expected non-empty key=value options")
 		}
 		switch key {
-		case "path", "uri", "endpoint", "host", "port", "scheme":
+		case "path", "uri", "endpoint", "host", "port", "scheme", "server", "secret":
 		default:
 			return config, fmt.Errorf("unknown option %q", key)
 		}
@@ -109,8 +117,9 @@ func parseJSONTransformerOptions(options string) (jsonTransformerConfig, error) 
 		if uri != "" && endpoint != "" {
 			return config, fmt.Errorf("uri and endpoint cannot be combined")
 		}
-		if settings["host"] != "" || settings["port"] != "" || settings["scheme"] != "" {
-			return config, fmt.Errorf("uri or endpoint cannot be combined with host, port, or scheme")
+		if settings["host"] != "" || settings["port"] != "" || settings["scheme"] != "" ||
+			settings["server"] != "" || settings["secret"] != "" {
+			return config, fmt.Errorf("uri or endpoint cannot be combined with field mappings")
 		}
 		if uri != "" {
 			if config.uri, ok = parseJSONPath(uri, uri == "$"); !ok {
@@ -122,6 +131,24 @@ func parseJSONTransformerOptions(options string) (jsonTransformerConfig, error) 
 				return config, fmt.Errorf("invalid endpoint field path %q", endpoint)
 			}
 			config.endpointSet = true
+		}
+		return config, nil
+	}
+	if settings["server"] != "" || settings["secret"] != "" {
+		if settings["host"] != "" || settings["scheme"] != "" {
+			return config, fmt.Errorf("MTProto server, port, and secret cannot be combined with host or scheme")
+		}
+		if settings["server"] == "" || settings["port"] == "" || settings["secret"] == "" {
+			return config, fmt.Errorf("server, port, and secret are all required for MTProto mapping")
+		}
+		if config.server, ok = parseJSONPath(settings["server"], false); !ok {
+			return config, fmt.Errorf("invalid server field path %q", settings["server"])
+		}
+		if config.port, ok = parseJSONPath(settings["port"], false); !ok {
+			return config, fmt.Errorf("invalid port field path %q", settings["port"])
+		}
+		if config.secret, ok = parseJSONPath(settings["secret"], false); !ok {
+			return config, fmt.Errorf("invalid secret field path %q", settings["secret"])
 		}
 		return config, nil
 	}
@@ -267,7 +294,61 @@ func transformJSONRecord(record any, config jsonTransformerConfig) (string, bool
 		}
 		text, ok := value[0].(string)
 		text = strings.TrimSpace(text)
-		return text, ok && text != "" && !strings.ContainsAny(text, "\r\n")
+		if !ok || text == "" || strings.ContainsAny(text, "\r\n") {
+			return "", false
+		}
+		if hasMTProtoURIPrefix(text) {
+			parsed, err := url.Parse(text)
+			if err != nil || (!strings.EqualFold(parsed.Scheme, "tg") && !isTelegramProxyLink(parsed)) {
+				return "", false
+			}
+			proxy, err := ParseProxyURL("tg", text)
+			if err != nil {
+				return "", false
+			}
+			return proxy.String(), true
+		}
+		return text, true
+	}
+	if len(config.server) != 0 {
+		serverValue, ok := resolveJSONPath(record, config.server)
+		if !ok || len(serverValue) != 1 {
+			return "", false
+		}
+		server, ok := serverValue[0].(string)
+		server = strings.TrimSpace(server)
+		if !ok || server == "" {
+			return "", false
+		}
+
+		portValue, ok := resolveJSONPath(record, config.port)
+		if !ok || len(portValue) != 1 {
+			return "", false
+		}
+		port, ok := jsonPort(portValue[0])
+		if !ok {
+			return "", false
+		}
+
+		secretValue, ok := resolveJSONPath(record, config.secret)
+		if !ok || len(secretValue) != 1 {
+			return "", false
+		}
+		secret, ok := secretValue[0].(string)
+		if !ok || secret == "" {
+			return "", false
+		}
+
+		query := url.Values{
+			"server": {server},
+			"port":   {strconv.Itoa(port)},
+			"secret": {secret},
+		}
+		proxy, err := ParseProxyURL("tg", "tg://proxy?"+query.Encode())
+		if err != nil {
+			return "", false
+		}
+		return proxy.String(), true
 	}
 	if config.endpointSet {
 		value, ok := resolveJSONPath(record, config.endpoint)
@@ -331,6 +412,24 @@ func transformJSONRecord(record any, config jsonTransformerConfig) (string, bool
 		}
 	}
 	return scheme + "://" + endpoint, true
+}
+
+func hasMTProtoURIPrefix(value string) bool {
+	value = strings.ToLower(value)
+	if strings.HasPrefix(value, "tg://") {
+		return true
+	}
+	for _, prefix := range []string{
+		"http://t.me/proxy",
+		"https://t.me/proxy",
+		"http://telegram.me/proxy",
+		"https://telegram.me/proxy",
+	} {
+		if strings.HasPrefix(value, prefix) {
+			return true
+		}
+	}
+	return false
 }
 
 func jsonPort(value any) (int, bool) {

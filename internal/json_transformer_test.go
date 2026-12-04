@@ -22,6 +22,43 @@ func TestFromJSON(t *testing.T) {
 			want:    "http://1.2.3.4:8080\nsocks5://5.6.7.8:1080\n",
 		},
 		{
+			name:    "MTProto URI mapping is canonicalized and deduplicated",
+			input:   `[{"link":"https://t.me/proxy?server=8.8.8.8&port=0443&secret=0123456789abcdef0123456789abcdef"},{"link":"tg://proxy?secret=0123456789abcdef0123456789abcdef&port=443&server=8.8.4.4"},{"link":"tg://proxy?server=8.8.8.8&port=443&secret=0123456789abcdef0123456789abcdef"}]`,
+			options: "path=$[*];uri=link",
+			want: "tg://proxy?port=443&secret=0123456789abcdef0123456789abcdef&server=8.8.8.8\n" +
+				"tg://proxy?port=443&secret=0123456789abcdef0123456789abcdef&server=8.8.4.4\n",
+		},
+		{
+			name:    "MTProto fields are assembled from number and string ports and deduplicated",
+			input:   `[{"server":"8.8.8.8","port":443,"secret":"dd0123456789abcdef0123456789abcdef"},{"server":"8.8.4.4","port":"8443","secret":"dd0123456789abcdef0123456789abcdef"},{"server":"8.8.8.8","port":"0443","secret":"dd0123456789abcdef0123456789abcdef"}]`,
+			options: "path=$[*];server=server;port=port;secret=secret",
+			want: "tg://proxy?port=443&secret=dd0123456789abcdef0123456789abcdef&server=8.8.8.8\n" +
+				"tg://proxy?port=8443&secret=dd0123456789abcdef0123456789abcdef&server=8.8.4.4\n",
+		},
+		{
+			name: "malformed MTProto URIs are skipped",
+			input: `[` +
+				`{"link":"https://t.me/proxy?server=8.8.8.8&port=443&secret=0123456789abcdef0123456789abcdef%zz"},` +
+				`{"link":"tg://proxy?server=8.8.8.8&port=443&secret=0123456789abcdef0123456789abcdef%zz"},` +
+				`{"link":"tg://proxy?server=8.8.4.4&port=443&secret=0123456789abcdef0123456789abcdef"}]`,
+			options: "path=$[*];uri=link",
+			want:    "tg://proxy?port=443&secret=0123456789abcdef0123456789abcdef&server=8.8.4.4\n",
+		},
+		{
+			name: "invalid MTProto records are skipped",
+			input: `[` +
+				`{"server":"8.8.8.8","port":443,"secret":"0123456789abcdef0123456789abcdef"},` +
+				`{"server":"8.8.8.8","port":443},` +
+				`{"server":"8.8.8.8","port":0,"secret":"0123456789abcdef0123456789abcdef"},` +
+				`{"server":"127.0.0.1","port":443,"secret":"0123456789abcdef0123456789abcdef"},` +
+				`{"server":"10.0.0.1","port":443,"secret":"0123456789abcdef0123456789abcdef"},` +
+				`{"server":"169.254.1.1","port":443,"secret":"0123456789abcdef0123456789abcdef"},` +
+				`{"server":"8.8.8.8","port":65536,"secret":"0123456789abcdef0123456789abcdef"},` +
+				`{"server":"8.8.8.8","port":443,"secret":"not-a-secret"}]`,
+			options: "path=$[*];server=server;port=port;secret=secret",
+			want:    "tg://proxy?port=443&secret=0123456789abcdef0123456789abcdef&server=8.8.8.8\n",
+		},
+		{
 			name:    "nested records and mapped fields",
 			input:   `{"data":{"proxies":[{"protocol":"socks5","ip":"2001:db8::1","port":1080},{"protocol":"http","ip":"1.2.3.4","port":"8080"}]}}`,
 			options: "path=$.data.proxies[*];scheme=protocol;host=ip;port=port",
@@ -128,6 +165,8 @@ func TestParseJSONTransformerOptions(t *testing.T) {
 		{name: "endpoint with conflicting fields", options: "path=$[*];endpoint=$;host=ip"},
 		{name: "duplicate option", options: "path=$[*];uri=proxy;uri=link"},
 		{name: "unknown option", options: "path=$[*];uri=proxy;filter=active"},
+		{name: "incomplete MTProto mapping", options: "path=$[*];server=server;port=port"},
+		{name: "MTProto and generic host mapping conflict", options: "path=$[*];server=server;port=port;secret=secret;host=ip"},
 		{name: "unsupported path filter", options: "path=$[?(@.active)];uri=proxy"},
 		{name: "empty array index", options: "path=$[];uri=proxy"},
 		{name: "object wildcard must be a complete selector", options: "path=$.proxies.*name;uri=proxy"},
