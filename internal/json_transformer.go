@@ -297,8 +297,11 @@ func transformJSONRecord(record any, config jsonTransformerConfig) (string, bool
 		if !ok || text == "" || strings.ContainsAny(text, "\r\n") {
 			return "", false
 		}
-		if parsed, err := url.Parse(text); err == nil &&
-			(strings.EqualFold(parsed.Scheme, "tg") || isTelegramProxyLink(parsed)) {
+		if hasMTProtoURIPrefix(text) {
+			parsed, err := url.Parse(text)
+			if err != nil || (!strings.EqualFold(parsed.Scheme, "tg") && !isTelegramProxyLink(parsed)) {
+				return "", false
+			}
 			proxy, err := ParseProxyURL("tg", text)
 			if err != nil {
 				return "", false
@@ -409,6 +412,24 @@ func transformJSONRecord(record any, config jsonTransformerConfig) (string, bool
 		}
 	}
 	return scheme + "://" + endpoint, true
+}
+
+func hasMTProtoURIPrefix(value string) bool {
+	value = strings.ToLower(value)
+	if strings.HasPrefix(value, "tg://") {
+		return true
+	}
+	for _, prefix := range []string{
+		"http://t.me/proxy",
+		"https://t.me/proxy",
+		"http://telegram.me/proxy",
+		"https://telegram.me/proxy",
+	} {
+		if strings.HasPrefix(value, prefix) {
+			return true
+		}
+	}
+	return false
 }
 
 func jsonPort(value any) (int, bool) {

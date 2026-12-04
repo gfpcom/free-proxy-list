@@ -23,15 +23,26 @@ func TestFromJSON(t *testing.T) {
 		},
 		{
 			name:    "MTProto URI mapping is canonicalized and deduplicated",
-			input:   `[{"link":"https://t.me/proxy?server=8.8.8.8&port=0443&secret=0123456789abcdef0123456789abcdef"},{"link":"tg://proxy?secret=0123456789abcdef0123456789abcdef&port=443&server=8.8.8.8"}]`,
+			input:   `[{"link":"https://t.me/proxy?server=8.8.8.8&port=0443&secret=0123456789abcdef0123456789abcdef"},{"link":"tg://proxy?secret=0123456789abcdef0123456789abcdef&port=443&server=8.8.4.4"},{"link":"tg://proxy?server=8.8.8.8&port=443&secret=0123456789abcdef0123456789abcdef"}]`,
 			options: "path=$[*];uri=link",
-			want:    "tg://proxy?port=443&secret=0123456789abcdef0123456789abcdef&server=8.8.8.8\n",
+			want: "tg://proxy?port=443&secret=0123456789abcdef0123456789abcdef&server=8.8.8.8\n" +
+				"tg://proxy?port=443&secret=0123456789abcdef0123456789abcdef&server=8.8.4.4\n",
 		},
 		{
-			name:    "MTProto fields are assembled and deduplicated",
-			input:   `[{"server":"8.8.8.8","port":443,"secret":"dd0123456789abcdef0123456789abcdef"},{"server":"8.8.8.8","port":"0443","secret":"dd0123456789abcdef0123456789abcdef"}]`,
+			name:    "MTProto fields are assembled from number and string ports and deduplicated",
+			input:   `[{"server":"8.8.8.8","port":443,"secret":"dd0123456789abcdef0123456789abcdef"},{"server":"8.8.4.4","port":"8443","secret":"dd0123456789abcdef0123456789abcdef"},{"server":"8.8.8.8","port":"0443","secret":"dd0123456789abcdef0123456789abcdef"}]`,
 			options: "path=$[*];server=server;port=port;secret=secret",
-			want:    "tg://proxy?port=443&secret=dd0123456789abcdef0123456789abcdef&server=8.8.8.8\n",
+			want: "tg://proxy?port=443&secret=dd0123456789abcdef0123456789abcdef&server=8.8.8.8\n" +
+				"tg://proxy?port=8443&secret=dd0123456789abcdef0123456789abcdef&server=8.8.4.4\n",
+		},
+		{
+			name: "malformed MTProto URIs are skipped",
+			input: `[` +
+				`{"link":"https://t.me/proxy?server=8.8.8.8&port=443&secret=0123456789abcdef0123456789abcdef%zz"},` +
+				`{"link":"tg://proxy?server=8.8.8.8&port=443&secret=0123456789abcdef0123456789abcdef%zz"},` +
+				`{"link":"tg://proxy?server=8.8.4.4&port=443&secret=0123456789abcdef0123456789abcdef"}]`,
+			options: "path=$[*];uri=link",
+			want:    "tg://proxy?port=443&secret=0123456789abcdef0123456789abcdef&server=8.8.4.4\n",
 		},
 		{
 			name: "invalid MTProto records are skipped",
