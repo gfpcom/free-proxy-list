@@ -417,6 +417,11 @@ update_candidate_database() {
 	candidate_data="$updated_candidate_data"
 	status="$(jq -r --argjson issue_number "$issue_number" '.candidates[] | select(.tracking_issue.number == $issue_number) | .status' <<< "$candidate_data")"
 	printf 'Updated candidate database for issue #%s: %s\n' "$issue_number" "$status"
+	if [[ "$status" == "awaiting_pr" ]]; then
+		printf 'PR closing marker: Closes: #%s\n' "$issue_number"
+	elif [[ "$status" == "partial" ]]; then
+		printf 'Do not close issue #%s yet: candidate import is partial.\n' "$issue_number"
+	fi
 }
 
 if (( ${#validated_entries[@]} == 0 )); then
