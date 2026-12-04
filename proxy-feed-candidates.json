@@ -2088,9 +2088,9 @@
         "socks4.txt",
         "socks5.txt"
       ],
-      "status": "pending",
+      "status": "skipped",
       "category": "proxy-list",
-      "decision": "Pending: candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
+      "decision": "Skipped as duplicate coverage: `http.txt` returned 500 parseable endpoints, 499 (99.8%) already present across registered gnxD3RfTT2WE feeds; `socks4.txt` returned 159 endpoints, all already covered; `socks5.txt` returned 500 endpoints, all already covered. The HTTP feed adds only one currently unseen endpoint, not a distinct useful feed. `ColonURL` loader dry-run parsed 500/159/500 records; no source entry was added.",
       "tracking_issue": {
         "number": 179,
         "url": "https://github.com/gfpcom/free-proxy-list/issues/179"
