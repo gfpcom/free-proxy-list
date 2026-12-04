@@ -1519,30 +1519,15 @@
       "candidate_paths": [
         "servers.json"
       ],
-      "status": "pending",
+      "status": "skipped",
       "category": "structured-json",
-      "decision": "Pending: candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
+      "decision": "Skipped: `servers.json` contains VPN Gate server IP records but no proxy port, so it is not a parseable proxy endpoint feed.",
       "tracking_issue": {
         "number": 197,
         "url": "https://github.com/gfpcom/free-proxy-list/issues/197"
       },
-      "source_issue": 21
-    },
-    {
-      "repository": "Jametkudasigan/proxy-globe",
-      "url": "https://github.com/Jametkudasigan/proxy-globe",
-      "last_pushed_utc": "2026-12-03",
-      "candidate_paths": [
-        "data/proxies.json"
-      ],
-      "status": "pending",
-      "category": "structured-json",
-      "decision": "Pending: candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
-      "tracking_issue": {
-        "number": 197,
-        "url": "https://github.com/gfpcom/free-proxy-list/issues/197"
-      },
-      "source_issue": 21
+      "source_issue": 21,
+      "last_reviewed_at": "2026-12-04T02:05:14Z"
     },
     {
       "repository": "Leechuihui/FreeHarbor",
@@ -1580,22 +1565,6 @@
       "source_issue": 21
     },
     {
-      "repository": "0verfl0w767/kr-proxy-list-parser",
-      "url": "https://github.com/0verfl0w767/kr-proxy-list-parser",
-      "last_pushed_utc": "2026-12-03",
-      "candidate_paths": [
-        "proxy.json"
-      ],
-      "status": "pending",
-      "category": "structured-json",
-      "decision": "Pending: candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
-      "tracking_issue": {
-        "number": 197,
-        "url": "https://github.com/gfpcom/free-proxy-list/issues/197"
-      },
-      "source_issue": 21
-    },
-    {
       "repository": "WhyAlllOfThemTaken/NLGEP-Wisp-servers",
       "url": "https://github.com/WhyAlllOfThemTaken/NLGEP-Wisp-servers",
       "last_pushed_utc": "2026-12-03",
@@ -1604,14 +1573,15 @@
         "tools/feeds.txt",
         "wispserverlist.txt"
       ],
-      "status": "pending",
+      "status": "skipped",
       "category": "structured-json",
-      "decision": "Pending: candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
+      "decision": "Skipped: `servers.json` contains Wisp `wss://` transport endpoints without a registered proxy protocol parser; `tools/feeds.txt` is a list of web/feed pages rather than a direct proxy feed; `wispserverlist.txt` is a plain Wisp server list using unsupported `wss://` entries.",
       "tracking_issue": {
         "number": 197,
         "url": "https://github.com/gfpcom/free-proxy-list/issues/197"
       },
-      "source_issue": 21
+      "source_issue": 21,
+      "last_reviewed_at": "2026-12-04T02:05:14Z"
     },
     {
       "repository": "MacLeodTech/Bosun",
@@ -1724,14 +1694,15 @@
       "candidate_paths": [
         "server.json"
       ],
-      "status": "pending",
+      "status": "skipped",
       "category": "structured-json",
-      "decision": "Pending: candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
+      "decision": "Skipped: `server.json` is a Model Context Protocol server manifest for a game/network application, not proxy endpoint data.",
       "tracking_issue": {
         "number": 197,
         "url": "https://github.com/gfpcom/free-proxy-list/issues/197"
       },
-      "source_issue": 21
+      "source_issue": 21,
+      "last_reviewed_at": "2026-12-04T02:05:14Z"
     },
     {
       "repository": "Berlinye555/vpn-node-crawler",
