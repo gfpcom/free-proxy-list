@@ -379,17 +379,8 @@ update_candidate_database() {
 	local imports_json="$1"
 	local imported_paths_json="$2"
 	local duplicate_paths_json="$3"
-	local timestamp updated_candidate_data statuses previous_statuses
+	local timestamp updated_candidate_data statuses
 	timestamp="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-	previous_statuses="$(
-		jq -r --argjson issue_number "$issue_number" '
-			[.candidates[]
-				| select(.tracking_issue.number == $issue_number)
-				| .status]
-			| unique
-			| join(",")
-		' <<< "$candidate_data"
-	)"
 	updated_candidate_data="$(jq \
 		--argjson issue_number "$issue_number" \
 		--argjson imports "$imports_json" \
@@ -443,11 +434,7 @@ update_candidate_database() {
 	statuses="$(jq -r --argjson issue_number "$issue_number" '[.candidates[] | select(.tracking_issue.number == $issue_number) | .status] | unique | join(",")' <<< "$candidate_data")"
 	printf 'Updated candidate database for issue #%s: %s\n' "$issue_number" "$statuses"
 	if [[ "$statuses" == "awaiting_pr" ]]; then
-		if [[ "$previous_statuses" == *"partial"* || "$previous_statuses" == *"awaiting_pr"* ]]; then
-			printf 'Keep issue #%s open until every submitted PR containing candidate paths merges; verify merge history before adding a closing marker.\n' "$issue_number"
-		else
-			printf 'Candidate import is complete. Add this only to the PR that contains every candidate path: Closes: #%s\n' "$issue_number"
-		fi
+		printf 'Candidate import is complete. Add to the PR body: Closes: #%s\n' "$issue_number"
 	else
 		printf 'Do not close issue #%s yet: one or more candidate paths remain incomplete or unreviewed.\n' "$issue_number"
 	fi
