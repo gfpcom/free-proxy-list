@@ -2189,14 +2189,28 @@
         "sub.txt",
         "sub_base64.txt"
       ],
-      "status": "pending",
+      "status": "partial",
       "category": "subscription",
-      "decision": "Pending: candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
+      "decision": "Some candidate paths are already registered or added to sources; remaining paths still need review.",
       "tracking_issue": {
         "number": 185,
         "url": "https://github.com/gfpcom/free-proxy-list/issues/185"
       },
-      "source_issue": 21
+      "source_issue": 21,
+      "imported_paths": [
+        "sub.txt"
+      ],
+      "duplicate_paths": [],
+      "imported_sources": [
+        {
+          "protocol": "auto",
+          "source_entry": "https://raw.githubusercontent.com/V2HUBIR/V2HUBIR-Free-V2Ray-Configs-free-Sub/main/sub.txt",
+          "candidate_path": "sub.txt",
+          "imported_at": "2026-12-04T01:06:25Z"
+        }
+      ],
+      "last_reviewed_at": "2026-12-04T01:06:25Z",
+      "last_imported_at": "2026-12-04T01:06:25Z"
     }
   ]
 }
