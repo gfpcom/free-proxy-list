@@ -421,6 +421,12 @@ update_candidate_database() {
 			else .
 			end
 		)
+		| .candidates |= map(
+			select(
+				.tracking_issue.number != $issue_number
+				or .status != "awaiting_pr"
+			)
+		)
 	' <<< "$candidate_data")"
 	if ! feed_candidates_db_validate "$updated_candidate_data"; then
 		printf 'Sources were updated, but candidate database validation failed for issue #%s; manual reconciliation is required.\n' "$issue_number" >&2
@@ -433,7 +439,7 @@ update_candidate_database() {
 	candidate_data="$updated_candidate_data"
 	statuses="$(jq -r --argjson issue_number "$issue_number" '[.candidates[] | select(.tracking_issue.number == $issue_number) | .status] | unique | join(",")' <<< "$candidate_data")"
 	printf 'Updated candidate database for issue #%s: %s\n' "$issue_number" "$statuses"
-	if [[ "$statuses" == "awaiting_pr" ]]; then
+	if [[ -z "$statuses" ]]; then
 		printf 'Candidate import is complete. Add to the PR body: Closes: #%s\n' "$issue_number"
 	else
 		printf 'Do not close issue #%s yet: one or more candidate paths remain incomplete or unreviewed.\n' "$issue_number"
