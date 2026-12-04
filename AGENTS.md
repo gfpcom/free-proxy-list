@@ -1,5 +1,9 @@
 # Agent Guidance
 
+## Commits/PR
+commit mesage/PR title should follow Conventional Commits specification
+
+
 ## Adding a protocol or feed format
 
 1. Start from the requested behavior and acceptance criteria. Inspect the source format and the existing flow through `internal/load.go`, `internal/transformer.go`, and `internal/parser.go`, plus the related tests, source lists, and documentation.
