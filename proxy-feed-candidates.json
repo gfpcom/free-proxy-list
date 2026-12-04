@@ -2104,9 +2104,9 @@
       "candidate_paths": [
         "proxy.txt"
       ],
-      "status": "pending",
+      "status": "skipped",
       "category": "proxy-list",
-      "decision": "Pending: candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
+      "decision": "Skipped: `proxy.txt` returns HTTP 200 with 30 records, but all 30 mask IPv4 octets with `X`; the displayed `socks5://socks5 ...`, `http://http ...`, and `https://https ...` records are not valid proxy URIs/endpoints. The add-feeds preview's URI sample check passes, but the project loader parses 0 records; no source is registered.",
       "tracking_issue": {
         "number": 180,
         "url": "https://github.com/gfpcom/free-proxy-list/issues/180"
