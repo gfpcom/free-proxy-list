@@ -2080,24 +2080,6 @@
       "source_issue": 21
     },
     {
-      "repository": "gnxD3RfTT2WE/web-scraping-proxies",
-      "url": "https://github.com/gnxD3RfTT2WE/web-scraping-proxies",
-      "last_pushed_utc": "2026-11-12",
-      "candidate_paths": [
-        "http.txt",
-        "socks4.txt",
-        "socks5.txt"
-      ],
-      "status": "skipped",
-      "category": "proxy-list",
-      "decision": "Skipped as duplicate coverage: `http.txt` returned 500 parseable endpoints, 499 (99.8%) already present across registered gnxD3RfTT2WE feeds; `socks4.txt` returned 159 endpoints, all already covered; `socks5.txt` returned 500 endpoints, all already covered. The HTTP feed adds only one currently unseen endpoint, not a distinct useful feed. `ColonURL` loader dry-run parsed 500/159/500 records; no source entry was added.",
-      "tracking_issue": {
-        "number": 179,
-        "url": "https://github.com/gfpcom/free-proxy-list/issues/179"
-      },
-      "source_issue": 21
-    },
-    {
       "repository": "SoupD/free-proxy-list",
       "url": "https://github.com/SoupD/free-proxy-list",
       "last_pushed_utc": "2026-11-10",
