@@ -95,15 +95,26 @@ if [[ -n "$issue_ref" ]]; then
 	candidate_record="$(jq -c --argjson issue_number "$issue_number" '
 		[.candidates[] | select(.tracking_issue.number == $issue_number)]
 	' <<< "$candidate_data")"
-	if [[ "$(jq 'length' <<< "$candidate_record")" -ne 1 ]]; then
+	if [[ "$(jq 'length' <<< "$candidate_record")" -eq 0 ]]; then
 		printf 'Issue #%s is not linked from the feed candidate database.\n' "$issue_number" >&2
 		exit 1
 	fi
-	candidate_record="$(jq -c '.[0]' <<< "$candidate_record")"
-	candidate_repository="$(jq -r '.repository // empty' <<< "$candidate_record")"
 	issue_body="$(jq -r '.body // ""' <<< "$issue_json")"
-	expected_marker="<!-- feed-candidate:${candidate_repository,,} -->"
-	if [[ -z "$candidate_repository" || "$issue_body" != *"$expected_marker"* ]]; then
+	has_legacy_marker=false
+	while IFS= read -r candidate_repository; do
+		[[ -z "$candidate_repository" ]] && continue
+		expected_marker="<!-- feed-candidate:${candidate_repository,,} -->"
+		if [[ "$issue_body" == *"$expected_marker"* ]]; then
+			has_legacy_marker=true
+			break
+		fi
+	done < <(jq -r '.[].repository // empty' <<< "$candidate_record")
+	has_batch_marker="$(
+		jq -r --arg body "$issue_body" '
+			if any(.[]; ($body | contains("<!-- feed-candidate-batch:"))) then "true" else "false" end
+		' <<< "$candidate_record"
+	)"
+	if [[ "$has_legacy_marker" != true && "$has_batch_marker" != true ]]; then
 		printf 'Issue #%s does not match its candidate database record.\n' "$issue_number" >&2
 		exit 1
 	fi
@@ -227,7 +238,7 @@ while IFS= read -r manifest_line || [[ -n "$manifest_line" ]]; do
 		continue
 	fi
 	if [[ -n "$issue_ref" ]]; then
-		candidate_paths_json="$(jq -c '.candidate_paths' <<< "$candidate_record")"
+		candidate_paths_json="$(jq -c '[.[].candidate_paths[]] | unique' <<< "$candidate_record")"
 		candidate_paths_count="$(jq 'length' <<< "$candidate_paths_json")"
 		if (( candidate_paths_count > 0 )); then
 			if [[ -z "$candidate_path" ]]; then
@@ -368,8 +379,17 @@ update_candidate_database() {
 	local imports_json="$1"
 	local imported_paths_json="$2"
 	local duplicate_paths_json="$3"
-	local timestamp updated_candidate_data status
+	local timestamp updated_candidate_data statuses previous_statuses
 	timestamp="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+	previous_statuses="$(
+		jq -r --argjson issue_number "$issue_number" '
+			[.candidates[]
+				| select(.tracking_issue.number == $issue_number)
+				| .status]
+			| unique
+			| join(",")
+		' <<< "$candidate_data"
+	)"
 	updated_candidate_data="$(jq \
 		--argjson issue_number "$issue_number" \
 		--argjson imports "$imports_json" \
@@ -379,20 +399,25 @@ update_candidate_database() {
 		.candidates |= map(
 			if .tracking_issue.number == $issue_number then
 				. as $record
-				| ((($record.imported_paths // []) + $imported_paths) | unique) as $all_imported_paths
-				| ((($record.duplicate_paths // []) + $duplicate_paths) | unique) as $all_duplicate_paths
-				| (($record.imported_sources // []) + $imports) as $all_imports
+				| (($record.candidate_paths // []) as $paths
+					| ($imported_paths | map(select(. as $path | $paths | index($path) != null)))) as $matching_imported_paths
+				| (($record.candidate_paths // []) as $paths
+					| ($duplicate_paths | map(select(. as $path | $paths | index($path) != null)))) as $matching_duplicate_paths
+				| (((($record.imported_paths // []) + $matching_imported_paths) | unique)) as $all_imported_paths
+				| (((($record.duplicate_paths // []) + $matching_duplicate_paths) | unique)) as $all_duplicate_paths
+				| (($record.imported_sources // []) + ($imports | map(select(.candidate_path as $path | ($record.candidate_paths // []) | index($path) != null)))) as $all_imports
+				| ((($record.candidate_paths // []) - ($all_imported_paths + $all_duplicate_paths)) | length == 0) as $complete
+				| ((($record.candidate_paths // []) | length) > 0) as $has_paths
 				| .imported_paths = $all_imported_paths
 				| .duplicate_paths = $all_duplicate_paths
 				| .imported_sources = $all_imports
 				| .last_reviewed_at = $timestamp
 				| if ($imports | length) > 0 then .last_imported_at = $timestamp else . end
 				| .status = (
-					if ($record.candidate_paths | length) == 0
-						or all($record.candidate_paths[]; . as $path | (($all_imported_paths + $all_duplicate_paths) | index($path)) != null)
-					then
-						if ($all_imports | length) > 0 then "awaiting_pr" else "reviewed" end
-					else "partial" end
+					if $complete then "awaiting_pr"
+					elif $has_paths then "partial"
+					else "reviewed"
+					end
 				)
 				| .decision = (
 					if .status == "awaiting_pr"
@@ -415,12 +440,16 @@ update_candidate_database() {
 		return 1
 	fi
 	candidate_data="$updated_candidate_data"
-	status="$(jq -r --argjson issue_number "$issue_number" '.candidates[] | select(.tracking_issue.number == $issue_number) | .status' <<< "$candidate_data")"
-	printf 'Updated candidate database for issue #%s: %s\n' "$issue_number" "$status"
-	if [[ "$status" == "awaiting_pr" ]]; then
-		printf 'PR closing marker: Closes: #%s\n' "$issue_number"
-	elif [[ "$status" == "partial" ]]; then
-		printf 'Do not close issue #%s yet: candidate import is partial.\n' "$issue_number"
+	statuses="$(jq -r --argjson issue_number "$issue_number" '[.candidates[] | select(.tracking_issue.number == $issue_number) | .status] | unique | join(",")' <<< "$candidate_data")"
+	printf 'Updated candidate database for issue #%s: %s\n' "$issue_number" "$statuses"
+	if [[ "$statuses" == "awaiting_pr" ]]; then
+		if [[ "$previous_statuses" == *"partial"* || "$previous_statuses" == *"awaiting_pr"* ]]; then
+			printf 'Keep issue #%s open until every submitted PR containing candidate paths merges; verify merge history before adding a closing marker.\n' "$issue_number"
+		else
+			printf 'Candidate import is complete. Add this only to the PR that contains every candidate path: Closes: #%s\n' "$issue_number"
+		fi
+	else
+		printf 'Do not close issue #%s yet: one or more candidate paths remain incomplete or unreviewed.\n' "$issue_number"
 	fi
 }
 
