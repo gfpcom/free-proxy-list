@@ -87,13 +87,9 @@ else
 	window_start="$(date -u -d "$window_end -29 days" +%F)"
 fi
 source_dir="$(git rev-parse --show-toplevel)/sources"
-issue_json="$(run_gh issue view "$issue_number" --repo "$repo_slug" --json state,body,comments)"
-issue_state="$(jq -r .state <<< "$issue_json")"
+todo_file="$(git rev-parse --show-toplevel)/TODO.md"
+issue_json="$(run_gh issue view "$issue_number" --repo "$repo_slug" --json body,comments)"
 issue_body="$(jq -r '.body // ""' <<< "$issue_json")"
-if [[ "$issue_state" != OPEN ]]; then
-	printf 'Source issue #%s is not open; refusing to update it.\n' "$issue_number" >&2
-	exit 1
-fi
 work_dir="$(mktemp -d)"
 trap 'rm -rf "$work_dir"' EXIT
 
@@ -161,6 +157,12 @@ while IFS= read -r repository; do
 	[[ -n "$repository" ]] && seen_repositories["$repository"]=1
 done < <(jq -r '[.body, (.comments[].body)] | join("\n")' <<< "$issue_json" | extract_repositories)
 
+if [[ -f "$todo_file" ]]; then
+	while IFS= read -r repository; do
+		[[ -n "$repository" ]] && seen_repositories["$repository"]=1
+	done < <(cat "$todo_file" | extract_repositories)
+fi
+
 queries=(
 	"proxy list"
 	"free proxy"
@@ -200,6 +202,8 @@ queries=(
 declare -A considered_repositories=()
 rows=()
 repositories=()
+pushed_dates=()
+candidate_paths=()
 process_invocation=0
 
 validate_candidate() {
@@ -237,8 +241,8 @@ validate_candidate() {
 	' <<< "$tree_paths")"
 	[[ -z "$paths" ]] && return 0
 
-	printf '%s\t| https://github.com/%s | %s | \`%s\` | Pending: candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import. |\n' \
-		"$repository" "$repository" "$pushed_date" "$paths"
+	printf '%s\t%s\t%s\t| https://github.com/%s | %s | \`%s\` | Pending: candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import. |\n' \
+		"$repository" "$pushed_date" "$paths" "$repository" "$pushed_date" "$paths"
 }
 
 process_candidates() {
@@ -280,11 +284,13 @@ process_candidates() {
 		done
 		for batch_index in "${launched[@]}"; do
 			[[ -r "$work_dir/candidate-$run_id-$batch_index" ]] || continue
-			while IFS=$'\t' read -r repository row; do
+			while IFS=$'\t' read -r repository pushed_date paths row; do
 				[[ -z "$repository" || -z "$row" ]] && continue
 				if (( ${#rows[@]} < limit )); then
 					rows+=("$row")
 					repositories+=("$repository")
+					pushed_dates+=("$pushed_date")
+					candidate_paths+=("$paths")
 					seen_repositories["$(tr '[:upper:]' '[:lower:]' <<< "$repository")"]=1
 				fi
 			done < "$work_dir/candidate-$run_id-$batch_index"
@@ -365,36 +371,43 @@ if [[ "$candidates_only" != true ]] && (( ${#rows[@]} < limit )); then
 fi
 
 if (( ${#rows[@]} == 0 )); then
-	printf 'Found no eligible candidates for %s through %s; issue body was not updated.\n' \
+	printf 'Found no eligible candidates for %s through %s; TODO.md was not updated.\n' \
 		"$window_start" "$window_end" >&2
 	exit 1
 fi
 
-if [[ "$dry_run" != true ]]; then
-	issue_json="$(run_gh issue view "$issue_number" --repo "$repo_slug" --json state,body)"
-	issue_state="$(jq -r .state <<< "$issue_json")"
-	if [[ "$issue_state" != OPEN ]]; then
-		printf 'Source issue #%s is not open; refusing to update it.\n' "$issue_number" >&2
-		exit 1
-	fi
-	issue_body="$(jq -r '.body // ""' <<< "$issue_json")"
-	declare -A latest_repositories=()
+issue_json="$(run_gh issue view "$issue_number" --repo "$repo_slug" --json body)"
+issue_body="$(jq -r '.body // ""' <<< "$issue_json")"
+declare -A latest_repositories=()
+while IFS= read -r repository; do
+	[[ -n "$repository" ]] && latest_repositories["$repository"]=1
+done < <(printf '%s\n' "$issue_body" | extract_repositories)
+if [[ -f "$todo_file" ]]; then
 	while IFS= read -r repository; do
 		[[ -n "$repository" ]] && latest_repositories["$repository"]=1
-	done < <(printf '%s\n' "$issue_body" | extract_repositories)
-	filtered_rows=()
-	for index in "${!rows[@]}"; do
-		key="$(tr '[:upper:]' '[:lower:]' <<< "${repositories[$index]}")"
-		[[ -n "${latest_repositories[$key]:-}" ]] && continue
-		latest_repositories["$key"]=1
-		filtered_rows+=("${rows[$index]}")
-	done
-	rows=("${filtered_rows[@]}")
-	if (( ${#rows[@]} == 0 )); then
-		printf 'No new candidates remain after refreshing issue #%s; issue body was not updated.\n' \
-			"$issue_number" >&2
-		exit 1
-	fi
+	done < <(cat "$todo_file" | extract_repositories)
+fi
+filtered_rows=()
+filtered_repositories=()
+filtered_pushed_dates=()
+filtered_candidate_paths=()
+for index in "${!rows[@]}"; do
+	key="$(tr '[:upper:]' '[:lower:]' <<< "${repositories[$index]}")"
+	[[ -n "${latest_repositories[$key]:-}" ]] && continue
+	latest_repositories["$key"]=1
+	filtered_rows+=("${rows[$index]}")
+	filtered_repositories+=("${repositories[$index]}")
+	filtered_pushed_dates+=("${pushed_dates[$index]}")
+	filtered_candidate_paths+=("${candidate_paths[$index]}")
+done
+rows=("${filtered_rows[@]}")
+repositories=("${filtered_repositories[@]}")
+pushed_dates=("${filtered_pushed_dates[@]}")
+candidate_paths=("${filtered_candidate_paths[@]}")
+if (( ${#rows[@]} == 0 )); then
+	printf 'No new candidates remain after refreshing issue #%s and TODO.md; nothing was updated.\n' \
+		"$issue_number" >&2
+	exit 1
 fi
 
 append_rows_to_table() {
@@ -421,17 +434,51 @@ append_rows_to_table() {
 		inserted=true
 	fi
 	if [[ "$found" != true || "$inserted" != true ]]; then
-		printf 'Issue body is missing the expected candidate table; refusing to add rows.\n' >&2
+		printf 'Tracking list is missing the expected candidate table; refusing to add rows.\n' >&2
 		return 1
 	fi
 	printf '%s' "${output%$'\n'}"
 }
 
-if ! issue_body="$(append_rows_to_table "$issue_body" "${rows[@]}")"; then
+if [[ ! -f "$todo_file" ]]; then
+	printf 'TODO.md is missing; refusing to create candidate issues without a local tracking list.\n' >&2
 	exit 1
 fi
+if [[ ! -w "$todo_file" ]]; then
+	printf 'TODO.md is not writable: %s\n' "$todo_file" >&2
+	exit 1
+fi
+todo_body="$(cat "$todo_file")"
+if ! append_rows_to_table "$todo_body" "${rows[@]}" >/dev/null; then
+	exit 1
+fi
+
 if [[ "$dry_run" == true ]]; then
-	printf '%s\n' "$issue_body"
+	for index in "${!rows[@]}"; do
+		printf 'Would create issue: Review proxy feed candidate: %s\n' "${repositories[$index]}"
+		printf '%s\n' "${rows[$index]}"
+	done
+	printf '\nProposed TODO.md:\n%s\n' "$(append_rows_to_table "$todo_body" "${rows[@]}")"
 else
-	run_gh issue edit "$issue_number" --repo "$repo_slug" --body "$issue_body"
+	for index in "${!rows[@]}"; do
+		repository="${repositories[$index]}"
+		title="Review proxy feed candidate: $repository"
+		candidate_issue_body="$(printf '## Candidate proxy feed\n\n- Repository: https://github.com/%s\n- Last pushed (UTC): %s\n- Candidate data path(s): `%s`\n\nStatus: Pending reachability, content-format, duplicate, and parser/transformer validation.\n\n- [ ] Verify reachability and inspect the feed content\n- [ ] Check for duplicate coverage\n- [ ] Confirm parser/transformer support before import\n' \
+			"$repository" "${pushed_dates[$index]}" "${candidate_paths[$index]}")"
+		if ! issue_url="$(run_gh issue create --repo "$repo_slug" --title "$title" --body "$candidate_issue_body")"; then
+			printf 'Failed to create a tracking issue for %s; previously completed candidates remain recorded in TODO.md.\n' \
+				"$repository" >&2
+			exit 1
+		fi
+		new_issue_number="${issue_url##*/}"
+		row="| https://github.com/$repository | ${pushed_dates[$index]} | \`${candidate_paths[$index]}\` | Pending: candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import. Tracking issue [#$new_issue_number]($issue_url). |"
+		if ! append_rows_to_table "$todo_body" "$row" >/dev/null; then
+			printf 'Created tracking issue %s for %s, but could not append it to TODO.md.\n' \
+				"$issue_url" "$repository" >&2
+			exit 1
+		fi
+		printf '%s\n' "$row" >> "$todo_file"
+		todo_body="$(cat "$todo_file")"
+		printf 'Created %s and added %s to TODO.md.\n' "$issue_url" "$repository"
+	done
 fi
