@@ -2080,24 +2080,6 @@
       "source_issue": 21
     },
     {
-      "repository": "gnxD3RfTT2WE/web-scraping-proxies",
-      "url": "https://github.com/gnxD3RfTT2WE/web-scraping-proxies",
-      "last_pushed_utc": "2026-11-12",
-      "candidate_paths": [
-        "http.txt",
-        "socks4.txt",
-        "socks5.txt"
-      ],
-      "status": "pending",
-      "category": "proxy-list",
-      "decision": "Pending: candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
-      "tracking_issue": {
-        "number": 179,
-        "url": "https://github.com/gfpcom/free-proxy-list/issues/179"
-      },
-      "source_issue": 21
-    },
-    {
       "repository": "SoupD/free-proxy-list",
       "url": "https://github.com/SoupD/free-proxy-list",
       "last_pushed_utc": "2026-11-10",

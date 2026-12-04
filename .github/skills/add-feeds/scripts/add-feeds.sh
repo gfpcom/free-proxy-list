@@ -3,30 +3,32 @@ set -euo pipefail
 
 usage() {
 	cat <<'EOF'
-Usage: add-feeds.sh [--apply] <manifest.tsv>
-       add-feeds.sh [--apply] --issue <#id> <manifest.tsv>
-       add-feeds.sh [--apply] <#id> <manifest.tsv>
+Usage: bash add-feeds.sh [--dry-run] <manifest.tsv>
+       bash add-feeds.sh [--dry-run] <issue-id> <manifest.tsv>
 
 Manifest rows contain a source filename stem and a complete source entry,
-separated by one tab. Without --apply, the script only validates and previews.
+separated by one tab. Validated entries are applied by default; use --dry-run
+to validate and preview without writing changes.
 An optional third column binds an issue-linked entry to a candidate path.
-Quote an issue reference beginning with # so the shell does not treat it as a comment.
+Issue IDs may optionally start with #; quote them if they do.
+Legacy --apply and --issue options remain accepted.
 
 Examples:
   http<TAB>https://example.com/http.txt,,ColonURL
   auto<TAB>https://example.com/subscription.txt,base64
-  add-feeds.sh --apply --issue '#136' candidates.tsv
+  bash add-feeds.sh 136 candidates.tsv
+  bash add-feeds.sh --dry-run 136 candidates.tsv
 EOF
 }
 
-apply=false
+apply=true
 issue_ref=""
 declare -a positional=()
 while (( $# > 0 )); do
 	case "$1" in
 		-h|--help) usage; exit 0 ;;
 		--apply) apply=true ;;
-		--dry-run) ;;
+		--dry-run) apply=false ;;
 		--issue)
 			(( $# >= 2 )) || { printf '%s\n' '--issue requires an issue number such as #136.' >&2; exit 2; }
 			issue_ref="$2"
@@ -397,7 +399,8 @@ update_candidate_database() {
 				| (((($record.imported_paths // []) + $matching_imported_paths) | unique)) as $all_imported_paths
 				| (((($record.duplicate_paths // []) + $matching_duplicate_paths) | unique)) as $all_duplicate_paths
 				| (($record.imported_sources // []) + ($imports | map(select(.candidate_path as $path | ($record.candidate_paths // []) | index($path) != null)))) as $all_imports
-				| ((($record.candidate_paths // []) - ($all_imported_paths + $all_duplicate_paths)) | length == 0) as $complete
+				| (($record.candidate_paths // []) - ($all_imported_paths + $all_duplicate_paths)) as $remaining_paths
+				| ($remaining_paths | length == 0) as $complete
 				| ((($record.candidate_paths // []) | length) > 0) as $has_paths
 				| .imported_paths = $all_imported_paths
 				| .duplicate_paths = $all_duplicate_paths
@@ -415,7 +418,7 @@ update_candidate_database() {
 					then "Validated source entries are added or already registered; newly added entries are awaiting pull request."
 					elif .status == "reviewed"
 					then "Duplicate: candidate source URL(s) are already registered."
-					else "Some candidate paths are already registered or added to sources; remaining paths still need review."
+					else "Partial: imported and duplicate paths are recorded; these paths were not included and will not be pursued: \($remaining_paths | join(", "))."
 					end
 				)
 			else .
@@ -440,9 +443,9 @@ update_candidate_database() {
 	statuses="$(jq -r --argjson issue_number "$issue_number" '[.candidates[] | select(.tracking_issue.number == $issue_number) | .status] | unique | join(",")' <<< "$candidate_data")"
 	printf 'Updated candidate database for issue #%s: %s\n' "$issue_number" "$statuses"
 	if [[ -z "$statuses" ]]; then
-		printf 'Candidate import is complete. Add to the PR body: Closes: #%s\n' "$issue_number"
+		printf 'Candidate import is complete. Ensure the PR body ends with this final line: Closes: #%s\n' "$issue_number"
 	else
-		printf 'Do not close issue #%s yet: one or more candidate paths remain incomplete or unreviewed.\n' "$issue_number"
+		printf 'Some candidate paths remain (%s) and will not be pursued further. Ensure the PR body ends with this final line: Closes: #%s\n' "$statuses" "$issue_number"
 	fi
 }
 
@@ -457,7 +460,7 @@ if (( ${#validated_entries[@]} == 0 )); then
 fi
 
 if [[ "$apply" == false ]]; then
-	printf 'Dry run only: %s entries passed preflight. Re-run with --apply to append them.\n' "${#validated_entries[@]}"
+	printf 'Dry run only: %s entries passed preflight. Re-run without --dry-run to apply them.\n' "${#validated_entries[@]}"
 	exit 0
 fi
 
