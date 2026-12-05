@@ -1340,76 +1340,6 @@
       "source_issue": 21
     },
     {
-      "repository": "samur005/free-subs",
-      "url": "https://github.com/samur005/free-subs",
-      "last_pushed_utc": "2026-12-03",
-      "candidate_paths": [
-        "free_subs.txt",
-        "free_subs_small.txt"
-      ],
-      "status": "pending",
-      "category": "subscription",
-      "decision": "Pending: candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
-      "tracking_issue": {
-        "number": 191,
-        "url": "https://github.com/gfpcom/free-proxy-list/issues/191"
-      },
-      "source_issue": 21
-    },
-    {
-      "repository": "q31r/Qode-free-v2ray-proxy",
-      "url": "https://github.com/q31r/Qode-free-v2ray-proxy",
-      "last_pushed_utc": "2026-12-02",
-      "candidate_paths": [
-        "nodes_curated.txt",
-        "nodes_curated_Base64.txt",
-        "nodes_full.txt"
-      ],
-      "status": "pending",
-      "category": "subscription",
-      "decision": "Pending: candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
-      "tracking_issue": {
-        "number": 191,
-        "url": "https://github.com/gfpcom/free-proxy-list/issues/191"
-      },
-      "source_issue": 21
-    },
-    {
-      "repository": "VPNLK-online/VPNLK.online",
-      "url": "https://github.com/VPNLK-online/VPNLK.online",
-      "last_pushed_utc": "2026-12-04",
-      "candidate_paths": [
-        "configs/vmess-sub.txt",
-        "configs/vmess.txt"
-      ],
-      "status": "pending",
-      "category": "subscription",
-      "decision": "Pending: candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
-      "tracking_issue": {
-        "number": 191,
-        "url": "https://github.com/gfpcom/free-proxy-list/issues/191"
-      },
-      "source_issue": 21
-    },
-    {
-      "repository": "BIN-Network/Free-VPN-Configs",
-      "url": "https://github.com/BIN-Network/Free-VPN-Configs",
-      "last_pushed_utc": "2026-12-04",
-      "candidate_paths": [
-        "catalog/all.txt",
-        "catalog/hysteria2.txt",
-        "catalog/shadowsocks.txt"
-      ],
-      "status": "pending",
-      "category": "subscription",
-      "decision": "Pending: candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
-      "tracking_issue": {
-        "number": 191,
-        "url": "https://github.com/gfpcom/free-proxy-list/issues/191"
-      },
-      "source_issue": 21
-    },
-    {
       "repository": "Hungvip69/free-proxy-list",
       "url": "https://github.com/Hungvip69/free-proxy-list",
       "last_pushed_utc": "2026-12-04",
@@ -1461,38 +1391,6 @@
       "last_reviewed_at": "2026-12-05T01:27:04Z"
     },
     {
-      "repository": "vut08905/proxy-sub",
-      "url": "https://github.com/vut08905/proxy-sub",
-      "last_pushed_utc": "2026-12-04",
-      "candidate_paths": [
-        "sub.txt"
-      ],
-      "status": "pending",
-      "category": "subscription",
-      "decision": "Pending: candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
-      "tracking_issue": {
-        "number": 191,
-        "url": "https://github.com/gfpcom/free-proxy-list/issues/191"
-      },
-      "source_issue": 21
-    },
-    {
-      "repository": "kzeng/free-proxy-airport",
-      "url": "https://github.com/kzeng/free-proxy-airport",
-      "last_pushed_utc": "2026-12-04",
-      "candidate_paths": [
-        "output/clash.yaml"
-      ],
-      "status": "pending",
-      "category": "subscription",
-      "decision": "Pending: candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
-      "tracking_issue": {
-        "number": 191,
-        "url": "https://github.com/gfpcom/free-proxy-list/issues/191"
-      },
-      "source_issue": 21
-    },
-    {
       "repository": "chen886688/vpngate-list-proxy",
       "url": "https://github.com/chen886688/vpngate-list-proxy",
       "last_pushed_utc": "2026-12-03",
@@ -1508,41 +1406,6 @@
       },
       "source_issue": 21,
       "last_reviewed_at": "2026-12-04T02:05:14Z"
-    },
-    {
-      "repository": "Leechuihui/FreeHarbor",
-      "url": "https://github.com/Leechuihui/FreeHarbor",
-      "last_pushed_utc": "2026-12-03",
-      "candidate_paths": [
-        "clients/clash.yaml",
-        "clients/singbox.json",
-        "sub/all.base64.txt"
-      ],
-      "status": "pending",
-      "category": "subscription",
-      "decision": "Pending: candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
-      "tracking_issue": {
-        "number": 191,
-        "url": "https://github.com/gfpcom/free-proxy-list/issues/191"
-      },
-      "source_issue": 21
-    },
-    {
-      "repository": "Mehinator/Derafsh",
-      "url": "https://github.com/Mehinator/Derafsh",
-      "last_pushed_utc": "2026-12-03",
-      "candidate_paths": [
-        "derafsh_servers.txt",
-        "derafsh_sub.txt"
-      ],
-      "status": "pending",
-      "category": "subscription",
-      "decision": "Pending: candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
-      "tracking_issue": {
-        "number": 191,
-        "url": "https://github.com/gfpcom/free-proxy-list/issues/191"
-      },
-      "source_issue": 21
     },
     {
       "repository": "WhyAlllOfThemTaken/NLGEP-Wisp-servers",
@@ -1638,24 +1501,6 @@
       "last_imported_at": "2026-12-05T02:04:44Z"
     },
     {
-      "repository": "yuluo688/clash-hot-countries",
-      "url": "https://github.com/yuluo688/clash-hot-countries",
-      "last_pushed_utc": "2026-12-03",
-      "candidate_paths": [
-        "clash-hot-countries-en.yaml",
-        "clash-hot-countries-zh.yaml",
-        "clash-hot-countries.yaml"
-      ],
-      "status": "pending",
-      "category": "subscription",
-      "decision": "Pending: candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
-      "tracking_issue": {
-        "number": 191,
-        "url": "https://github.com/gfpcom/free-proxy-list/issues/191"
-      },
-      "source_issue": 21
-    },
-    {
       "repository": "battleace12-collab/free-proxy-sources",
       "url": "https://github.com/battleace12-collab/free-proxy-sources",
       "last_pushed_utc": "2026-12-03",
@@ -1690,23 +1535,6 @@
       },
       "source_issue": 21,
       "last_reviewed_at": "2026-12-04T02:05:14Z"
-    },
-    {
-      "repository": "Berlinye555/vpn-node-crawler",
-      "url": "https://github.com/Berlinye555/vpn-node-crawler",
-      "last_pushed_utc": "2026-12-03",
-      "candidate_paths": [
-        "output/clash.yaml",
-        "output/nodes.json"
-      ],
-      "status": "pending",
-      "category": "subscription",
-      "decision": "Pending: candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
-      "tracking_issue": {
-        "number": 191,
-        "url": "https://github.com/gfpcom/free-proxy-list/issues/191"
-      },
-      "source_issue": 21
     },
     {
       "repository": "relayshield/relayshield-firewall",
