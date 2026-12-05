@@ -301,7 +301,7 @@ func TestFromSingBoxRejectsNonPublicAndLocalServers(t *testing.T) {
 		"proxy.local",
 	} {
 		t.Run(server, func(t *testing.T) {
-			input := []byte(fmt.Sprintf("outbounds:\n  - type: socks\n    server: %q\n    server_port: 1080\n", server))
+			input := fmt.Appendf(nil, "outbounds:\n  - type: socks\n    server: %q\n    server_port: 1080\n", server)
 			require.Empty(t, FromSingBox(input, ""))
 		})
 	}
