@@ -1607,14 +1607,28 @@
         "proxies.txt",
         "proxy-list.txt"
       ],
-      "status": "pending",
+      "status": "partial",
       "category": "mtproto",
-      "decision": "Pending: candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
+      "decision": "Partial: all_proxies.txt was imported; proxies.txt uses unsupported host:port:secret format (parser support tracked in #203), and proxy-list.txt was not pursued because it contains the same 20-link payload as all_proxies.txt.",
       "tracking_issue": {
         "number": 193,
         "url": "https://github.com/gfpcom/free-proxy-list/issues/193"
       },
-      "source_issue": 21
+      "source_issue": 21,
+      "imported_paths": [
+        "all_proxies.txt"
+      ],
+      "duplicate_paths": [],
+      "imported_sources": [
+        {
+          "protocol": "tg",
+          "source_entry": "https://raw.githubusercontent.com/Chumbayoumba/free-mtproto-proxy/main/all_proxies.txt,mtproto",
+          "candidate_path": "all_proxies.txt",
+          "imported_at": "2026-12-05T01:46:07Z"
+        }
+      ],
+      "last_reviewed_at": "2026-12-05T01:46:07Z",
+      "last_imported_at": "2026-12-05T01:46:07Z"
     },
     {
       "repository": "Chumbayoumba/free-telegram-proxy-russia-2026",
@@ -1624,14 +1638,28 @@
         "proxies.txt",
         "proxy-list.txt"
       ],
-      "status": "pending",
+      "status": "partial",
       "category": "mtproto",
-      "decision": "Pending: candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
+      "decision": "Partial: proxy-list.txt was imported; proxies.txt uses unsupported host:port:secret format (parser support tracked in #203).",
       "tracking_issue": {
         "number": 193,
         "url": "https://github.com/gfpcom/free-proxy-list/issues/193"
       },
-      "source_issue": 21
+      "source_issue": 21,
+      "imported_paths": [
+        "proxy-list.txt"
+      ],
+      "duplicate_paths": [],
+      "imported_sources": [
+        {
+          "protocol": "tg",
+          "source_entry": "https://raw.githubusercontent.com/Chumbayoumba/free-telegram-proxy-russia-2026/main/proxy-list.txt,mtproto",
+          "candidate_path": "proxy-list.txt",
+          "imported_at": "2026-12-05T01:46:07Z"
+        }
+      ],
+      "last_reviewed_at": "2026-12-05T01:46:07Z",
+      "last_imported_at": "2026-12-05T01:46:07Z"
     },
     {
       "repository": "yuluo688/clash-hot-countries",
