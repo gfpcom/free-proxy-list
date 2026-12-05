@@ -1383,14 +1383,35 @@
         "all.txt",
         "http-proxy.txt"
       ],
-      "status": "pending",
+      "status": "partial",
       "category": "proxy-list",
-      "decision": "Pending: candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
+      "decision": "Partial: all.txt was not included because it exceeded the 30 MiB preflight size limit; all-hs-proxy.txt and http-proxy.txt were imported.",
       "tracking_issue": {
         "number": 194,
         "url": "https://github.com/gfpcom/free-proxy-list/issues/194"
       },
-      "source_issue": 21
+      "source_issue": 21,
+      "imported_paths": [
+        "all-hs-proxy.txt",
+        "http-proxy.txt"
+      ],
+      "duplicate_paths": [],
+      "imported_sources": [
+        {
+          "protocol": "auto",
+          "source_entry": "https://raw.githubusercontent.com/ndsphonemy/proxy-sub/HEAD/all-hs-proxy.txt",
+          "candidate_path": "all-hs-proxy.txt",
+          "imported_at": "2026-12-05T01:36:12Z"
+        },
+        {
+          "protocol": "auto",
+          "source_entry": "https://raw.githubusercontent.com/ndsphonemy/proxy-sub/HEAD/http-proxy.txt",
+          "candidate_path": "http-proxy.txt",
+          "imported_at": "2026-12-05T01:36:12Z"
+        }
+      ],
+      "last_reviewed_at": "2026-12-05T01:36:13Z",
+      "last_imported_at": "2026-12-05T01:36:13Z"
     },
     {
       "repository": "VPNLK-online/VPNLK.online",
@@ -1436,14 +1457,28 @@
         "proxies/all.txt",
         "proxies/http.txt"
       ],
-      "status": "pending",
+      "status": "partial",
       "category": "proxy-list",
-      "decision": "Pending: candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
+      "decision": "Partial: proxies.json was not included because it is a credential-bearing JSON shape not covered by the existing JSON field mappings, and proxies/http.txt was not included because its credential-bearing bare URI style is not handled by the registered ColonURL parser; proxies/all.txt was imported.",
       "tracking_issue": {
         "number": 194,
         "url": "https://github.com/gfpcom/free-proxy-list/issues/194"
       },
-      "source_issue": 21
+      "source_issue": 21,
+      "imported_paths": [
+        "proxies/all.txt"
+      ],
+      "duplicate_paths": [],
+      "imported_sources": [
+        {
+          "protocol": "http",
+          "source_entry": "https://raw.githubusercontent.com/Hungvip69/free-proxy-list/HEAD/proxies/all.txt",
+          "candidate_path": "proxies/all.txt",
+          "imported_at": "2026-12-05T01:36:12Z"
+        }
+      ],
+      "last_reviewed_at": "2026-12-05T01:36:13Z",
+      "last_imported_at": "2026-12-05T01:36:13Z"
     },
     {
       "repository": "AmirVoid12/Free-Configs",
@@ -1477,23 +1512,6 @@
       "tracking_issue": {
         "number": 191,
         "url": "https://github.com/gfpcom/free-proxy-list/issues/191"
-      },
-      "source_issue": 21
-    },
-    {
-      "repository": "zionaube512-sudo/live-vps-proxies",
-      "url": "https://github.com/zionaube512-sudo/live-vps-proxies",
-      "last_pushed_utc": "2026-12-04",
-      "candidate_paths": [
-        "proxies.txt",
-        "socks5.txt"
-      ],
-      "status": "pending",
-      "category": "proxy-list",
-      "decision": "Pending: candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
-      "tracking_issue": {
-        "number": 194,
-        "url": "https://github.com/gfpcom/free-proxy-list/issues/194"
       },
       "source_issue": 21
     },
@@ -1681,14 +1699,18 @@
         "by-protocol/socks4.txt",
         "by-protocol/socks5.txt"
       ],
-      "status": "pending",
+      "status": "skipped",
       "category": "proxy-list",
-      "decision": "Pending: candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
+      "decision": "Skipped: by-protocol/http.txt, by-protocol/socks4.txt, and by-protocol/socks5.txt contain lists of web/free-proxy directory URLs rather than direct proxy endpoint feeds.",
       "tracking_issue": {
         "number": 194,
         "url": "https://github.com/gfpcom/free-proxy-list/issues/194"
       },
-      "source_issue": 21
+      "source_issue": 21,
+      "imported_paths": [],
+      "duplicate_paths": [],
+      "imported_sources": [],
+      "last_reviewed_at": "2026-12-05T01:36:13Z"
     },
     {
       "repository": "twojlogin/matrixhunt-ultimate",
@@ -1743,22 +1765,6 @@
       "last_reviewed_at": "2026-12-05T01:27:04Z"
     },
     {
-      "repository": "MisterOrangeGreen/proxy-list",
-      "url": "https://github.com/MisterOrangeGreen/proxy-list",
-      "last_pushed_utc": "2026-12-03",
-      "candidate_paths": [
-        "all_proxies.txt"
-      ],
-      "status": "pending",
-      "category": "proxy-list",
-      "decision": "Pending: candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
-      "tracking_issue": {
-        "number": 194,
-        "url": "https://github.com/gfpcom/free-proxy-list/issues/194"
-      },
-      "source_issue": 21
-    },
-    {
       "repository": "DierCohen/foxhole-vpn",
       "url": "https://github.com/DierCohen/foxhole-vpn",
       "last_pushed_utc": "2026-12-03",
@@ -1792,23 +1798,6 @@
       },
       "source_issue": 21,
       "last_reviewed_at": "2026-12-05T01:27:04Z"
-    },
-    {
-      "repository": "sylvanaswindrunner-proxy/free-proxy-list",
-      "url": "https://github.com/sylvanaswindrunner-proxy/free-proxy-list",
-      "last_pushed_utc": "2026-12-03",
-      "candidate_paths": [
-        "proxies/http.txt",
-        "proxies/socks5.txt"
-      ],
-      "status": "pending",
-      "category": "proxy-list",
-      "decision": "Pending: candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
-      "tracking_issue": {
-        "number": 194,
-        "url": "https://github.com/gfpcom/free-proxy-list/issues/194"
-      },
-      "source_issue": 21
     },
     {
       "repository": "clipman1630/siren-homeostatic-sandbox",
@@ -1847,42 +1836,6 @@
       "last_reviewed_at": "2026-12-05T01:27:04Z"
     },
     {
-      "repository": "ShadowwwGod/free-proxy-list",
-      "url": "https://github.com/ShadowwwGod/free-proxy-list",
-      "last_pushed_utc": "2026-12-03",
-      "candidate_paths": [
-        "proxies/http.txt",
-        "proxies/https.txt",
-        "proxies/socks4.txt"
-      ],
-      "status": "pending",
-      "category": "proxy-list",
-      "decision": "Pending: candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
-      "tracking_issue": {
-        "number": 194,
-        "url": "https://github.com/gfpcom/free-proxy-list/issues/194"
-      },
-      "source_issue": 21
-    },
-    {
-      "repository": "TomRiddleJunior/ProxyMan-free-proxy-list",
-      "url": "https://github.com/TomRiddleJunior/ProxyMan-free-proxy-list",
-      "last_pushed_utc": "2026-12-03",
-      "candidate_paths": [
-        "countries/ca.txt",
-        "countries/cn.txt",
-        "countries/co.txt"
-      ],
-      "status": "pending",
-      "category": "proxy-list",
-      "decision": "Pending: candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
-      "tracking_issue": {
-        "number": 194,
-        "url": "https://github.com/gfpcom/free-proxy-list/issues/194"
-      },
-      "source_issue": 21
-    },
-    {
       "repository": "n1kopoll/mihomo-parser",
       "url": "https://github.com/n1kopoll/mihomo-parser",
       "last_pushed_utc": "2026-12-03",
@@ -1897,40 +1850,6 @@
       "tracking_issue": {
         "number": 192,
         "url": "https://github.com/gfpcom/free-proxy-list/issues/192"
-      },
-      "source_issue": 21
-    },
-    {
-      "repository": "INVI434/ProxyListAutomated",
-      "url": "https://github.com/INVI434/ProxyListAutomated",
-      "last_pushed_utc": "2026-12-03",
-      "candidate_paths": [
-        "Output/megabasterd_http.txt",
-        "Output/megabasterd_socks4.txt",
-        "Output/megabasterd_socks5.txt"
-      ],
-      "status": "pending",
-      "category": "proxy-list",
-      "decision": "Pending: candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
-      "tracking_issue": {
-        "number": 194,
-        "url": "https://github.com/gfpcom/free-proxy-list/issues/194"
-      },
-      "source_issue": 21
-    },
-    {
-      "repository": "lalipa2003-arch/YourFavoriteProxies",
-      "url": "https://github.com/lalipa2003-arch/YourFavoriteProxies",
-      "last_pushed_utc": "2026-11-25",
-      "candidate_paths": [
-        "http/cpp_http_full_c9d4.log.txt"
-      ],
-      "status": "pending",
-      "category": "proxy-list",
-      "decision": "Pending: candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
-      "tracking_issue": {
-        "number": 194,
-        "url": "https://github.com/gfpcom/free-proxy-list/issues/194"
       },
       "source_issue": 21
     },
