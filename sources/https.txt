@@ -144,3 +144,9 @@ https://raw.githubusercontent.com/gnxD3RfTT2WE/global-proxy-list/HEAD/http.txt,,
 https://raw.githubusercontent.com/gnxD3RfTT2WE/proxies-st-free/HEAD/http.txt,,ColonURL
 https://raw.githubusercontent.com/gnxD3RfTT2WE/proxy-feed/HEAD/http.txt,,ColonURL
 https://raw.githubusercontent.com/Jametkudasigan/proxy-globe/refs/heads/main/data/proxies.json,json:path=$.proxies[*];host=ip;port=port
+https://raw.githubusercontent.com/gnxD3RfTT2WE/proxy-pool-free/main/http.txt,,ColonURL
+https://raw.githubusercontent.com/gnxD3RfTT2WE/updated-proxy-list/main/http.txt,,ColonURL
+https://raw.githubusercontent.com/gnxD3RfTT2WE/live-proxy-list/main/http.txt,,ColonURL
+https://raw.githubusercontent.com/gnxD3RfTT2WE/mass-proxy-list/main/http.txt,,ColonURL
+https://raw.githubusercontent.com/gnxD3RfTT2WE/checked-proxy-list/main/http.txt,,ColonURL
+https://raw.githubusercontent.com/gnxD3RfTT2WE/bulk-proxy-list/main/http.txt,,ColonURL
