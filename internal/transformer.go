@@ -29,7 +29,6 @@ import (
 
 const (
 	maxRegexLinkCount = 32
-	maxFeedSizeBytes  = 50 * 1024 * 1024
 	maxCurlDepth      = 1
 	maxCurlPageCount  = 32
 	maxDOMFinderRows  = 1000
@@ -206,9 +205,9 @@ func downloadAndTransformLinks(links []string, transformer Transformer, transfor
 			resp.Body.Close() // nolint: errcheck
 			continue
 		}
-		body, err := io.ReadAll(io.LimitReader(resp.Body, maxFeedSizeBytes+1))
+		body, err := io.ReadAll(resp.Body)
 		resp.Body.Close() // nolint: errcheck
-		if err != nil || len(body) > maxFeedSizeBytes {
+		if err != nil {
 			continue
 		}
 
@@ -638,7 +637,6 @@ func fetchCurlImpersonate(rawURL string) (curlFetchResponse, error) {
 		args := []string{
 			"--silent", "--show-error", "--compressed",
 			"--max-redirs", "0", "--connect-timeout", "10", "--max-time", "20",
-			"--max-filesize", strconv.Itoa(maxFeedSizeBytes),
 			"--proto", "=http,https", "--noproxy", "*",
 		}
 		if resolve != "" {
@@ -659,15 +657,12 @@ func fetchCurlImpersonate(rawURL string) (curlFetchResponse, error) {
 			cancel()
 			return curlFetchResponse{}, fmt.Errorf("curl-impersonate start failed: %w", err)
 		}
-		body, readErr := io.ReadAll(io.LimitReader(stdout, maxFeedSizeBytes+1))
-		if readErr != nil || len(body) > maxFeedSizeBytes {
+		body, readErr := io.ReadAll(stdout)
+		if readErr != nil {
 			_ = command.Process.Kill()
 			_ = command.Wait()
 			cancel()
-			if readErr != nil {
-				return curlFetchResponse{}, fmt.Errorf("curl-impersonate response read failed: %w", readErr)
-			}
-			return curlFetchResponse{}, fmt.Errorf("curl-impersonate response exceeds size limit")
+			return curlFetchResponse{}, fmt.Errorf("curl-impersonate response read failed: %w", readErr)
 		}
 		err = command.Wait()
 		cancel()
@@ -953,10 +948,6 @@ type ClashConfig struct {
 
 // FromClash parses a Clash YAML config and extracts proxy URLs.
 func FromClash(buf []byte, _ string) []byte {
-	if len(buf) > maxFeedSizeBytes {
-		return []byte{}
-	}
-
 	var config ClashConfig
 	if err := yaml.Unmarshal(buf, &config); err != nil {
 		config.Proxies = parseInlineClashProxies(buf)

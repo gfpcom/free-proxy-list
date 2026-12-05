@@ -315,16 +315,15 @@ func TestFromSingBoxRejectsMalformedDocumentsAndLimits(t *testing.T) {
 		[]byte("inbounds: []"),
 		[]byte("outbounds: {}"),
 		[]byte("outbounds: []\n---\noutbounds: []"),
-		[]byte(strings.Repeat("x", maxFeedSizeBytes+1)),
 		[]byte("outbounds:\n" + strings.Repeat("  - type: direct\n", maxSingBoxOutbounds+1)),
 	} {
 		require.Empty(t, FromSingBox(input, ""))
 	}
 }
 
-func TestSingBoxOutputSizeLimit(t *testing.T) {
+func TestSingBoxOutputAppend(t *testing.T) {
 	var output bytes.Buffer
-	require.True(t, appendSingBoxOutput(&output, "a", 2))
-	require.False(t, appendSingBoxOutput(&output, "b", 3))
-	require.Equal(t, "a\n", output.String())
+	appendSingBoxOutput(&output, "a")
+	appendSingBoxOutput(&output, "b")
+	require.Equal(t, "a\nb\n", output.String())
 }

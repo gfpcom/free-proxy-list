@@ -322,20 +322,6 @@ socks-port: 7891`,
     port: 8080`,
 			expected: "http://[::1]:8080\n",
 		},
-		{
-			// 50 MiB is the feed size boundary: input passes the size gate and
-			// reaches the YAML parser, which fails on non-YAML content, so output is empty.
-			name:     "input at 50 MiB size limit reaches parser and yields empty output on parse failure",
-			input:    strings.Repeat("x", maxFeedSizeBytes),
-			expected: "",
-		},
-		{
-			// One byte above the feed size limit is rejected by the size gate
-			// before YAML parsing, so output is empty without a parse attempt.
-			name:     "input above 50 MiB size limit rejected by size gate before parsing",
-			input:    strings.Repeat("x", maxFeedSizeBytes+1),
-			expected: "",
-		},
 	}
 
 	for _, tt := range tests {
@@ -1210,17 +1196,13 @@ func TestFromLinksRejectsPrivateTargets(t *testing.T) {
 	}
 }
 
-func TestFromLinksLimitsFanOutAndBodySize(t *testing.T) {
+func TestFromLinksLimitsFanOut(t *testing.T) {
 	allowPrivateRegexLinkHosts = true
 	defer func() { allowPrivateRegexLinkHosts = false }()
 
 	requests := 0
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		requests++
-		if r.URL.Path == "/oversize.txt" {
-			_, _ = w.Write([]byte(strings.Repeat("x", maxFeedSizeBytes+1)))
-			return
-		}
 		_, _ = w.Write([]byte("http://1.2.3.4:8080\n"))
 	}))
 	defer server.Close()
@@ -1229,12 +1211,10 @@ func TestFromLinksLimitsFanOutAndBodySize(t *testing.T) {
 	for i := 0; i < maxRegexLinkCount+1; i++ {
 		links = append(links, fmt.Sprintf("%s/fn0618-%d.txt", server.URL, i))
 	}
-	links[0] = server.URL + "/oversize.txt?tag=fn0618"
-
 	transformer, transformerOptions := GetTransformer("link:fn0618")
 	got := string(transformer([]byte(strings.Join(links, "\n")), transformerOptions))
-	if strings.Contains(got, strings.Repeat("x", 32)) {
-		t.Fatalf("expected oversized response to be skipped")
+	if !strings.Contains(got, "http://1.2.3.4:8080") {
+		t.Fatalf("expected valid child feed output")
 	}
 	if requests != maxRegexLinkCount {
 		t.Fatalf("expected at most %d requests, got %d", maxRegexLinkCount, requests)
@@ -1414,7 +1394,7 @@ func useHTTPFetcherForCurlTest(t *testing.T) {
 		if response.StatusCode < http.StatusOK || response.StatusCode >= http.StatusMultipleChoices {
 			return curlFetchResponse{}, fmt.Errorf("unexpected test response status: %d", response.StatusCode)
 		}
-		body, err := io.ReadAll(io.LimitReader(response.Body, maxFeedSizeBytes+1))
+		body, err := io.ReadAll(response.Body)
 		return curlFetchResponse{body: body, finalURL: response.Request.URL.String()}, err
 	}
 	t.Cleanup(func() { curlImpersonateFetch = previousFetcher })

@@ -13,7 +13,6 @@ import (
 )
 
 const (
-	maxJSONSize    = maxFeedSizeBytes
 	maxJSONRecords = 100000
 )
 
@@ -31,7 +30,7 @@ type jsonTransformerConfig struct {
 }
 
 func FromJSON(data []byte, options string) []byte {
-	if len(data) == 0 || len(data) > maxJSONSize {
+	if len(data) == 0 {
 		return nil
 	}
 

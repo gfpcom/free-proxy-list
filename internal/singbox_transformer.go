@@ -15,7 +15,6 @@ import (
 
 const (
 	maxSingBoxOutbounds = 100000
-	maxSingBoxOutput    = maxFeedSizeBytes
 )
 
 type singBoxOutbound struct {
@@ -133,7 +132,7 @@ type singBoxTLSOptions struct {
 }
 
 func FromSingBox(data []byte, options string) []byte {
-	if validateSingBoxTransformerOptions(options) != nil || len(data) == 0 || len(data) > maxFeedSizeBytes {
+	if validateSingBoxTransformerOptions(options) != nil || len(data) == 0 {
 		return nil
 	}
 
@@ -189,9 +188,7 @@ func FromSingBox(data []byte, options string) []byte {
 		if _, err := ParseProxyURL("auto", proxyURL); err != nil {
 			continue
 		}
-		if !appendSingBoxOutput(&output, proxyURL, maxSingBoxOutput) {
-			return nil
-		}
+		appendSingBoxOutput(&output, proxyURL)
 		seen[proxyURL] = struct{}{}
 	}
 	return output.Bytes()
@@ -321,13 +318,9 @@ func singBoxMappingHasOnlyFields(mapping *yaml.Node, allowed map[string]struct{}
 	return true
 }
 
-func appendSingBoxOutput(output *bytes.Buffer, proxyURL string, maxSize int) bool {
-	if output.Len()+len(proxyURL)+1 > maxSize {
-		return false
-	}
+func appendSingBoxOutput(output *bytes.Buffer, proxyURL string) {
 	output.WriteString(proxyURL)
 	output.WriteByte('\n')
-	return true
 }
 
 func hasSingBoxPlaceholder(node *yaml.Node) bool {
