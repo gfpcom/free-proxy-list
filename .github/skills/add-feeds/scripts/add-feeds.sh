@@ -122,9 +122,8 @@ if [[ -n "$issue_ref" ]]; then
 	fi
 fi
 timeout_seconds="${ADD_FEEDS_TIMEOUT:-20}"
-max_bytes="${ADD_FEEDS_MAX_BYTES:-31457280}"
-if ! [[ "$timeout_seconds" =~ ^[1-9][0-9]*$ && "$max_bytes" =~ ^[1-9][0-9]*$ ]]; then
-	printf 'ADD_FEEDS_TIMEOUT and ADD_FEEDS_MAX_BYTES must be positive integers.\n' >&2
+if ! [[ "$timeout_seconds" =~ ^[1-9][0-9]*$ ]]; then
+	printf 'ADD_FEEDS_TIMEOUT must be a positive integer.\n' >&2
 	exit 2
 fi
 
@@ -324,7 +323,7 @@ while IFS= read -r manifest_line || [[ -n "$manifest_line" ]]; do
 	if [[ "$transformer_name" != curl ]]; then
 		if ! "$fetch_client" --fail --location --silent --show-error \
 			--proto '=http,https' --proto-redir '=http,https' \
-			--connect-timeout 10 --max-time "$timeout_seconds" --max-filesize "$max_bytes" \
+			--connect-timeout 10 --max-time "$timeout_seconds" \
 			--output "$body_file" "$url"; then
 			printf 'Line %s: feed request failed: %s\n' "$line_number" "$url" >&2
 			has_errors=true

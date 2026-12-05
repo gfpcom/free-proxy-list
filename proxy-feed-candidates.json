@@ -1375,45 +1375,6 @@
       "source_issue": 21
     },
     {
-      "repository": "ndsphonemy/proxy-sub",
-      "url": "https://github.com/ndsphonemy/proxy-sub",
-      "last_pushed_utc": "2026-11-15",
-      "candidate_paths": [
-        "all-hs-proxy.txt",
-        "all.txt",
-        "http-proxy.txt"
-      ],
-      "status": "partial",
-      "category": "proxy-list",
-      "decision": "Partial: all.txt was not included because it exceeded the 30 MiB preflight size limit; all-hs-proxy.txt and http-proxy.txt were imported.",
-      "tracking_issue": {
-        "number": 194,
-        "url": "https://github.com/gfpcom/free-proxy-list/issues/194"
-      },
-      "source_issue": 21,
-      "imported_paths": [
-        "all-hs-proxy.txt",
-        "http-proxy.txt"
-      ],
-      "duplicate_paths": [],
-      "imported_sources": [
-        {
-          "protocol": "auto",
-          "source_entry": "https://raw.githubusercontent.com/ndsphonemy/proxy-sub/HEAD/all-hs-proxy.txt",
-          "candidate_path": "all-hs-proxy.txt",
-          "imported_at": "2026-12-05T01:36:12Z"
-        },
-        {
-          "protocol": "auto",
-          "source_entry": "https://raw.githubusercontent.com/ndsphonemy/proxy-sub/HEAD/http-proxy.txt",
-          "candidate_path": "http-proxy.txt",
-          "imported_at": "2026-12-05T01:36:12Z"
-        }
-      ],
-      "last_reviewed_at": "2026-12-05T01:36:13Z",
-      "last_imported_at": "2026-12-05T01:36:13Z"
-    },
-    {
       "repository": "VPNLK-online/VPNLK.online",
       "url": "https://github.com/VPNLK-online/VPNLK.online",
       "last_pushed_utc": "2026-12-04",
@@ -1459,7 +1420,7 @@
       ],
       "status": "partial",
       "category": "proxy-list",
-      "decision": "Partial: proxies.json was not included because it is a credential-bearing JSON shape not covered by the existing JSON field mappings, and proxies/http.txt was not included because its credential-bearing bare URI style is not handled by the registered ColonURL parser; proxies/all.txt was imported.",
+      "decision": "Partial: imported and duplicate paths are recorded; these paths were not included and will not be pursued: proxies.json, proxies/http.txt.",
       "tracking_issue": {
         "number": 194,
         "url": "https://github.com/gfpcom/free-proxy-list/issues/194"
@@ -1477,8 +1438,8 @@
           "imported_at": "2026-12-05T01:36:12Z"
         }
       ],
-      "last_reviewed_at": "2026-12-05T01:36:13Z",
-      "last_imported_at": "2026-12-05T01:36:13Z"
+      "last_reviewed_at": "2026-12-05T01:41:03Z",
+      "last_imported_at": "2026-12-05T01:41:03Z"
     },
     {
       "repository": "AmirVoid12/Free-Configs",
@@ -1707,10 +1668,7 @@
         "url": "https://github.com/gfpcom/free-proxy-list/issues/194"
       },
       "source_issue": 21,
-      "imported_paths": [],
-      "duplicate_paths": [],
-      "imported_sources": [],
-      "last_reviewed_at": "2026-12-05T01:36:13Z"
+      "last_reviewed_at": "2026-12-05T01:41:03Z"
     },
     {
       "repository": "twojlogin/matrixhunt-ultimate",
