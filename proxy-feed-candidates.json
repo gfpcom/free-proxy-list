@@ -1798,24 +1798,6 @@
       "last_reviewed_at": "2026-12-05T01:27:04Z"
     },
     {
-      "repository": "n1kopoll/mihomo-parser",
-      "url": "https://github.com/n1kopoll/mihomo-parser",
-      "last_pushed_utc": "2026-12-03",
-      "candidate_paths": [
-        "inno-sub10_clean.txt",
-        "sub10_clean.txt",
-        "sub11_clean.txt"
-      ],
-      "status": "pending",
-      "category": "subscription",
-      "decision": "Pending: candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
-      "tracking_issue": {
-        "number": 192,
-        "url": "https://github.com/gfpcom/free-proxy-list/issues/192"
-      },
-      "source_issue": 21
-    },
-    {
       "repository": "mariobgsp/routre",
       "url": "https://github.com/mariobgsp/routre",
       "last_pushed_utc": "2026-11-30",
@@ -1857,64 +1839,35 @@
         "channels/FarahVPN.txt",
         "channels/Farah_VPN.txt"
       ],
-      "status": "pending",
+      "status": "partial",
       "category": "subscription",
-      "decision": "Pending: candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
+      "decision": "Partial: imported channels/FarahVPN.txt and channels/Farah_VPN.txt to sources/auto.txt. Not imported: channels/DeamNet_Proxy.txt because the endpoint returned HTTP 200 with an empty body (0 bytes). This path will not be pursued further.",
       "tracking_issue": {
         "number": 192,
         "url": "https://github.com/gfpcom/free-proxy-list/issues/192"
       },
-      "source_issue": 21
-    },
-    {
-      "repository": "grisha-seleznev/free-vless-keys-russia",
-      "url": "https://github.com/grisha-seleznev/free-vless-keys-russia",
-      "last_pushed_utc": "2026-12-04",
-      "candidate_paths": [
-        "stage/result.txt",
-        "sub.txt",
-        "sub_base64.txt"
+      "source_issue": 21,
+      "imported_paths": [
+        "channels/FarahVPN.txt",
+        "channels/Farah_VPN.txt"
       ],
-      "status": "pending",
-      "category": "subscription",
-      "decision": "Pending: candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
-      "tracking_issue": {
-        "number": 192,
-        "url": "https://github.com/gfpcom/free-proxy-list/issues/192"
-      },
-      "source_issue": 21
-    },
-    {
-      "repository": "Andrejewild/hiddify-singbox-configs-ru",
-      "url": "https://github.com/Andrejewild/hiddify-singbox-configs-ru",
-      "last_pushed_utc": "2026-12-03",
-      "candidate_paths": [
-        "sub.txt"
+      "duplicate_paths": [],
+      "imported_sources": [
+        {
+          "protocol": "auto",
+          "source_entry": "https://raw.githubusercontent.com/fifthidea/sub/main/channels/FarahVPN.txt",
+          "candidate_path": "channels/FarahVPN.txt",
+          "imported_at": "2026-12-05T02:14:48Z"
+        },
+        {
+          "protocol": "auto",
+          "source_entry": "https://raw.githubusercontent.com/fifthidea/sub/main/channels/Farah_VPN.txt",
+          "candidate_path": "channels/Farah_VPN.txt",
+          "imported_at": "2026-12-05T02:14:48Z"
+        }
       ],
-      "status": "pending",
-      "category": "subscription",
-      "decision": "Pending: candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
-      "tracking_issue": {
-        "number": 192,
-        "url": "https://github.com/gfpcom/free-proxy-list/issues/192"
-      },
-      "source_issue": 21
-    },
-    {
-      "repository": "Andrejewild/happ-v2rayng-configs",
-      "url": "https://github.com/Andrejewild/happ-v2rayng-configs",
-      "last_pushed_utc": "2026-12-03",
-      "candidate_paths": [
-        "sub.txt"
-      ],
-      "status": "pending",
-      "category": "subscription",
-      "decision": "Pending: candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
-      "tracking_issue": {
-        "number": 192,
-        "url": "https://github.com/gfpcom/free-proxy-list/issues/192"
-      },
-      "source_issue": 21
+      "last_reviewed_at": "2026-12-05T02:14:48Z",
+      "last_imported_at": "2026-12-05T02:14:48Z"
     },
     {
       "repository": "V2HUBIR/V2HUBIR-Free-V2Ray-Configs-free-Sub",
