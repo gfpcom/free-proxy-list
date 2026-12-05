@@ -1,0 +1,101 @@
+name: Find Proxy Feeds
+
+on:
+  schedule:
+    - cron: '0 3 * * 1'
+  workflow_dispatch:
+
+concurrency:
+  group: find-feeds-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  discover:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install Copilot CLI
+        run: |
+          curl -fsSL https://gh.io/copilot-install \
+            | VERSION=v1.0.121 PREFIX="$HOME/.local" bash
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Verify Copilot authentication is configured
+        env:
+          COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
+        run: |
+          if [[ -z "$COPILOT_GITHUB_TOKEN" ]]; then
+            echo "::error::Add the COPILOT_GITHUB_TOKEN repository secret with Copilot Requests permission."
+            exit 1
+          fi
+
+      - name: Run feed discovery skill
+        env:
+          COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          FIND_FEEDS_LIMIT: 50
+        run: |
+          copilot \
+            --prompt "/find-feeds" \
+            --silent \
+            --available-tools shell \
+            --allow-tool='shell' \
+            --deny-tool='shell(git push)' \
+            --deny-tool='shell(git commit)'
+
+      - name: Backfill issues for pending candidates
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/skills/find-feeds/scripts/find-feeds.sh --create-pending-issues
+
+      - name: Upload candidate database
+        uses: actions/upload-artifact@v4
+        with:
+          name: proxy-feed-candidates-${{ github.run_id }}
+          path: proxy-feed-candidates.json
+          if-no-files-found: error
+
+  commit-database:
+    needs: discover
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+
+      - name: Download candidate database
+        uses: actions/download-artifact@v4
+        with:
+          name: proxy-feed-candidates-${{ github.run_id }}
+          path: candidate-database
+
+      - name: Commit candidate database to main
+        run: |
+          cp candidate-database/proxy-feed-candidates.json proxy-feed-candidates.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- proxy-feed-candidates.json
+          if git diff --cached --quiet; then
+            echo "Candidate database is unchanged."
+            exit 0
+          fi
+          git commit \
+            -m "chore(feeds): update feed candidate database" \
+            -m "Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
+          git push origin HEAD:main
