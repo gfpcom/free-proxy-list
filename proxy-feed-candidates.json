@@ -1609,7 +1609,7 @@
       ],
       "status": "partial",
       "category": "mtproto",
-      "decision": "Partial: all_proxies.txt was imported; proxies.txt is unsupported (host:port:secret without an assembled MTProto URI mapping), and proxy-list.txt was not pursued because it contains the same 20-link payload as all_proxies.txt.",
+      "decision": "Partial: all_proxies.txt was imported; proxies.txt uses unsupported host:port:secret format (parser support tracked in #203), and proxy-list.txt was not pursued because it contains the same 20-link payload as all_proxies.txt.",
       "tracking_issue": {
         "number": 193,
         "url": "https://github.com/gfpcom/free-proxy-list/issues/193"
@@ -1640,7 +1640,7 @@
       ],
       "status": "partial",
       "category": "mtproto",
-      "decision": "Partial: proxy-list.txt was imported; proxies.txt was not pursued because it is an unsupported host:port:secret format rather than MTProto URI links.",
+      "decision": "Partial: proxy-list.txt was imported; proxies.txt uses unsupported host:port:secret format (parser support tracked in #203).",
       "tracking_issue": {
         "number": 193,
         "url": "https://github.com/gfpcom/free-proxy-list/issues/193"
