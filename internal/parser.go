@@ -290,8 +290,19 @@ func ParseMTProtoLine(proto, line string) (*Proxy, error) {
 		return nil, ErrInvalidProxy
 	}
 
+	server := line[:portSeparator]
+	if strings.HasPrefix(server, "[") || strings.HasSuffix(server, "]") {
+		if !strings.HasPrefix(server, "[") || !strings.HasSuffix(server, "]") {
+			return nil, ErrInvalidProxy
+		}
+		server = server[1 : len(server)-1]
+		if !strings.Contains(server, ":") || net.ParseIP(server) == nil {
+			return nil, ErrInvalidProxy
+		}
+	}
+
 	query := url.Values{
-		"server": {line[:portSeparator]},
+		"server": {server},
 		"port":   {line[portSeparator+1 : secretSeparator]},
 		"secret": {line[secretSeparator+1:]},
 	}

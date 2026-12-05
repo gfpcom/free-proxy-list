@@ -104,6 +104,11 @@ func TestParseMTProtoLine(t *testing.T) {
 			line: "2001:4860:4860::8888:443:0123456789abcdef0123456789abcdef",
 			want: "tg://proxy?port=443&secret=0123456789abcdef0123456789abcdef&server=2001%3A4860%3A4860%3A%3A8888",
 		},
+		{
+			name: "bracketed IPv6 host",
+			line: "[2001:4860::8888]:443:0123456789abcdef0123456789abcdef",
+			want: "tg://proxy?port=443&secret=0123456789abcdef0123456789abcdef&server=2001%3A4860%3A%3A8888",
+		},
 	}
 
 	for _, test := range tests {
@@ -128,6 +133,8 @@ func TestParseMTProtoLineRejectsInvalidRecords(t *testing.T) {
 		{proto: "tg", line: "proxy.example.com:65536:0123456789abcdef0123456789abcdef"},
 		{proto: "tg", line: "proxy.example.com:443:not-a-secret"},
 		{proto: "tg", line: "127.0.0.1:443:0123456789abcdef0123456789abcdef"},
+		{proto: "tg", line: "[proxy.example.com]:443:0123456789abcdef0123456789abcdef"},
+		{proto: "tg", line: "[2001:4860::8888:443:0123456789abcdef0123456789abcdef"},
 		{proto: "http", line: "8.8.8.8:443:0123456789abcdef0123456789abcdef"},
 	}
 

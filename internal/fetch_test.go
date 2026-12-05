@@ -53,3 +53,22 @@ func TestValidateSourceRejectsSingBoxTransformerOptions(t *testing.T) {
 	err := ValidateSource("auto", []byte(server.URL+",singbox:unexpected"))
 	require.ErrorContains(t, err, "singbox transformer does not accept options")
 }
+
+func TestSaveTransformedProxiesKeepsValidMTProtoRecordsInMixedFeed(t *testing.T) {
+	originalDB := db
+	db = make(map[string]*Proxy)
+	defer func() { db = originalDB }()
+
+	parser, err := GetParser("MTProto")
+	require.NoError(t, err)
+
+	feed := []byte(
+		"8.8.8.8:443:0123456789abcdef0123456789abcdef\n" +
+			"not-a-proxy-record\n" +
+			"1.1.1.1:8443:dd0123456789abcdef0123456789abcdef\n",
+	)
+	count := saveTransformedProxies("tg", feed, parser)
+
+	require.Equal(t, 2, count)
+	require.Len(t, db, 2)
+}
