@@ -33,6 +33,12 @@ Extracts Telegram MTProto proxy links from text or HTML-like feed responses. It 
 https://example.net/telegram-proxies.txt,mtproto
 ```
 
+For feeds that provide one `host:port:secret` record per line instead of a Telegram URI, use the `MTProto` parser in a `tg` source. It assembles the URI and delegates validation and canonicalization to the standard MTProto URI parser; malformed records, invalid ports or secrets, and private IP servers are rejected.
+
+```text
+https://example.net/mtproto-records.txt,,MTProto
+```
+
 ## `base64`
 
 Decodes the entire response using standard Base64. If decoding fails, it returns the original bytes unchanged, which will normally result in parser rejection. Base64URL and recursive decoding are not supported.

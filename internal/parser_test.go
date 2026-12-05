@@ -83,6 +83,69 @@ func TestParseMTProtoProxyURLRejectsInvalidLinks(t *testing.T) {
 	}
 }
 
+func TestParseMTProtoLine(t *testing.T) {
+	tests := []struct {
+		name string
+		line string
+		want string
+	}{
+		{
+			name: "hostname with secret",
+			line: "proxy.example.com:443:dd0123456789abcdef0123456789abcdef",
+			want: "tg://proxy?port=443&secret=dd0123456789abcdef0123456789abcdef&server=proxy.example.com",
+		},
+		{
+			name: "IPv4 with leading-zero port",
+			line: "8.8.8.8:0443:0123456789abcdef0123456789abcdef",
+			want: "tg://proxy?port=443&secret=0123456789abcdef0123456789abcdef&server=8.8.8.8",
+		},
+		{
+			name: "IPv6 host",
+			line: "2001:4860:4860::8888:443:0123456789abcdef0123456789abcdef",
+			want: "tg://proxy?port=443&secret=0123456789abcdef0123456789abcdef&server=2001%3A4860%3A4860%3A%3A8888",
+		},
+		{
+			name: "bracketed IPv6 host",
+			line: "[2001:4860::8888]:443:0123456789abcdef0123456789abcdef",
+			want: "tg://proxy?port=443&secret=0123456789abcdef0123456789abcdef&server=2001%3A4860%3A%3A8888",
+		},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			proxy, err := ParseMTProtoLine("tg", test.line)
+			require.NoError(t, err)
+			require.Equal(t, test.want, proxy.String())
+		})
+	}
+}
+
+func TestParseMTProtoLineRejectsInvalidRecords(t *testing.T) {
+	tests := []struct {
+		proto string
+		line  string
+	}{
+		{proto: "tg", line: ""},
+		{proto: "tg", line: "proxy.example.com:443"},
+		{proto: "tg", line: ":443:0123456789abcdef0123456789abcdef"},
+		{proto: "tg", line: "proxy.example.com::0123456789abcdef0123456789abcdef"},
+		{proto: "tg", line: "proxy.example.com:0:0123456789abcdef0123456789abcdef"},
+		{proto: "tg", line: "proxy.example.com:65536:0123456789abcdef0123456789abcdef"},
+		{proto: "tg", line: "proxy.example.com:443:not-a-secret"},
+		{proto: "tg", line: "127.0.0.1:443:0123456789abcdef0123456789abcdef"},
+		{proto: "tg", line: "[proxy.example.com]:443:0123456789abcdef0123456789abcdef"},
+		{proto: "tg", line: "[2001:4860::8888:443:0123456789abcdef0123456789abcdef"},
+		{proto: "http", line: "8.8.8.8:443:0123456789abcdef0123456789abcdef"},
+	}
+
+	for _, test := range tests {
+		t.Run(test.proto+"/"+test.line, func(t *testing.T) {
+			_, err := ParseMTProtoLine(test.proto, test.line)
+			require.Error(t, err)
+		})
+	}
+}
+
 func TestParseProxyURLPreservesSingBoxProtocolOptions(t *testing.T) {
 	for _, line := range []string{
 		"hy2://password@8.8.8.8:443?alpn=h3&sni=example.com",

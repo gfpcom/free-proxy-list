@@ -59,6 +59,7 @@ func init() {
 	Parsers["ColonURL"] = ParseColonURL
 	Parsers["SpaceURL"] = ParseSpaceURL
 	Parsers["IPv4Auth"] = ParseIPv4Auth
+	Parsers["MTProto"] = ParseMTProtoLine
 	RegisterParserFactory("Split", newSplitParser)
 }
 
@@ -273,6 +274,39 @@ func parseMTProtoProxyURL(u *url.URL) (*Proxy, error) {
 		Opaque:   "proxy?" + normalizedQuery.Encode(),
 		Protocol: "tg",
 	}, nil
+}
+
+func ParseMTProtoLine(proto, line string) (*Proxy, error) {
+	if !strings.EqualFold(proto, "tg") || len(strings.Fields(line)) != 1 {
+		return nil, ErrInvalidProxy
+	}
+
+	secretSeparator := strings.LastIndex(line, ":")
+	if secretSeparator <= 0 || secretSeparator == len(line)-1 {
+		return nil, ErrInvalidProxy
+	}
+	portSeparator := strings.LastIndex(line[:secretSeparator], ":")
+	if portSeparator <= 0 || portSeparator == secretSeparator-1 {
+		return nil, ErrInvalidProxy
+	}
+
+	server := line[:portSeparator]
+	if strings.HasPrefix(server, "[") || strings.HasSuffix(server, "]") {
+		if !strings.HasPrefix(server, "[") || !strings.HasSuffix(server, "]") {
+			return nil, ErrInvalidProxy
+		}
+		server = server[1 : len(server)-1]
+		if !strings.Contains(server, ":") || net.ParseIP(server) == nil {
+			return nil, ErrInvalidProxy
+		}
+	}
+
+	query := url.Values{
+		"server": {server},
+		"port":   {line[portSeparator+1 : secretSeparator]},
+		"secret": {line[secretSeparator+1:]},
+	}
+	return ParseProxyURL("tg", "tg://proxy?"+query.Encode())
 }
 
 func isValidMTProtoSecret(secret string) bool {

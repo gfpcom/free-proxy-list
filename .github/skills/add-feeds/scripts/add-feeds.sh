@@ -281,7 +281,7 @@ while IFS= read -r manifest_line || [[ -n "$manifest_line" ]]; do
 	esac
 	parser_type="${parser_name%%:*}"
 	case "$parser_type" in
-		""|ColonURL|SpaceURL|Split) ;;
+		""|ColonURL|SpaceURL|Split|MTProto) ;;
 		*)
 			printf 'Line %s: parser "%s" is not registered by this project.\n' "$line_number" "$parser_type" >&2
 			has_errors=true
@@ -345,7 +345,7 @@ while IFS= read -r manifest_line || [[ -n "$manifest_line" ]]; do
 			continue
 		fi
 	fi
-	if [[ "$transformer_name" == curl || "$transformer_name" == json || "$transformer_name" == mtproto || "$transformer_name" == singbox || "$parser_type" == Split ]]; then
+	if [[ "$transformer_name" == curl || "$transformer_name" == json || "$transformer_name" == mtproto || "$transformer_name" == singbox || "$parser_type" == Split || "$parser_type" == MTProto ]]; then
 		validation_dir="$temp_dir/transformer-validation-$line_number"
 		mkdir -p "$validation_dir/sources"
 		printf '%s\n' "$source_entry" > "$validation_dir/sources/$protocol.txt"
@@ -355,7 +355,7 @@ while IFS= read -r manifest_line || [[ -n "$manifest_line" ]]; do
 			continue
 		fi
 	fi
-	if [[ "$transformer_name" != curl && "$transformer_name" != json && "$transformer_name" != mtproto && "$transformer_name" != singbox && "$parser_type" != Split ]] && ! matches_expected_format "$preview_file" "$parser_type" "$transformer_name"; then
+	if [[ "$transformer_name" != curl && "$transformer_name" != json && "$transformer_name" != mtproto && "$transformer_name" != singbox && "$parser_type" != Split && "$parser_type" != MTProto ]] && ! matches_expected_format "$preview_file" "$parser_type" "$transformer_name"; then
 		printf 'Line %s: response sample does not match the configured format.\n' "$line_number" >&2
 		has_errors=true
 		continue
