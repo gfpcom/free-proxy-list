@@ -13,3 +13,5 @@ https://raw.githubusercontent.com/tgmtproxy/telegram-mtproto-proxy-list/refs/hea
 https://raw.githubusercontent.com/dubblebyte/free-mtproto-proxies/main/all_proxies.txt,mtproto
 https://raw.githubusercontent.com/dubblebyte/free-mtproto-proxies/main/proxies.json,json:path=$[*];server=server;port=port;secret=secret
 https://raw.githubusercontent.com/MisterOrangeGreen/proxy-list/HEAD/all_proxies.txt
+https://raw.githubusercontent.com/Chumbayoumba/free-mtproto-proxy/main/all_proxies.txt,mtproto
+https://raw.githubusercontent.com/Chumbayoumba/free-telegram-proxy-russia-2026/main/proxy-list.txt,mtproto
