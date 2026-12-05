@@ -1454,14 +1454,15 @@
         "countries/ES.txt",
         "countries/GB.txt"
       ],
-      "status": "pending",
+      "status": "unavailable",
       "category": "triage",
-      "decision": "Pending: candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
+      "decision": "Reviewed countries/CA.txt, countries/ES.txt, and countries/GB.txt on the default branch; all three raw paths returned HTTP 404. No feed was imported.",
       "tracking_issue": {
         "number": 196,
         "url": "https://github.com/gfpcom/free-proxy-list/issues/196"
       },
-      "source_issue": 21
+      "source_issue": 21,
+      "last_reviewed_at": "2026-12-05T01:27:04Z"
     },
     {
       "repository": "vut08905/proxy-sub",
@@ -1591,14 +1592,15 @@
         "crates/bosun-checks/src/builtin/backend-server-disclosure.yaml",
         "crates/bosun-checks/src/builtin/server-page-source-disclosure.yaml"
       ],
-      "status": "pending",
+      "status": "unsupported",
       "category": "triage",
-      "decision": "Pending: candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
+      "decision": "Reviewed crates/bosun-checks/src/builtin/backend-server-disclosure.yaml and server-page-source-disclosure.yaml; both are passive security-check rule definitions, not proxy feeds. No feed was imported.",
       "tracking_issue": {
         "number": 196,
         "url": "https://github.com/gfpcom/free-proxy-list/issues/196"
       },
-      "source_issue": 21
+      "source_issue": 21,
+      "last_reviewed_at": "2026-12-05T01:27:04Z"
     },
     {
       "repository": "romeo5460/unified-proxy-rules",
@@ -1607,14 +1609,15 @@
       "candidate_paths": [
         "custom-proxy.yaml"
       ],
-      "status": "pending",
+      "status": "unsupported",
       "category": "triage",
-      "decision": "Pending: candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
+      "decision": "Reviewed custom-proxy.yaml; it contains domain-routing payload rules, not proxy nodes or subscription data, and does not match the Clash proxies document shape. No feed was imported.",
       "tracking_issue": {
         "number": 196,
         "url": "https://github.com/gfpcom/free-proxy-list/issues/196"
       },
-      "source_issue": 21
+      "source_issue": 21,
+      "last_reviewed_at": "2026-12-05T01:27:04Z"
     },
     {
       "repository": "Chumbayoumba/free-mtproto-proxy",
@@ -1729,14 +1732,15 @@
         "relayshield-screen/examples/screen-mcp-server.yml",
         "server.json"
       ],
-      "status": "pending",
+      "status": "unsupported",
       "category": "triage",
-      "decision": "Pending: candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
+      "decision": "Reviewed relayshield-screen/examples/screen-mcp-server.yml and server.json; these are a sample GitHub workflow and MCP server metadata, not proxy feeds. No feed was imported.",
       "tracking_issue": {
         "number": 196,
         "url": "https://github.com/gfpcom/free-proxy-list/issues/196"
       },
-      "source_issue": 21
+      "source_issue": 21,
+      "last_reviewed_at": "2026-12-05T01:27:04Z"
     },
     {
       "repository": "MisterOrangeGreen/proxy-list",
@@ -1761,14 +1765,15 @@
       "candidate_paths": [
         "news/feed.json"
       ],
-      "status": "pending",
+      "status": "unsupported",
       "category": "triage",
-      "decision": "Pending: candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
+      "decision": "Reviewed news/feed.json; it is application news content, not proxy endpoint records. No feed was imported.",
       "tracking_issue": {
         "number": 196,
         "url": "https://github.com/gfpcom/free-proxy-list/issues/196"
       },
-      "source_issue": 21
+      "source_issue": 21,
+      "last_reviewed_at": "2026-12-05T01:27:04Z"
     },
     {
       "repository": "WorldOfPets/freeProxyOpenAiCompatibility",
@@ -1778,14 +1783,15 @@
         "config/providers.docker.json",
         "config/providers.json"
       ],
-      "status": "pending",
+      "status": "unsupported",
       "category": "triage",
-      "decision": "Pending: candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
+      "decision": "Reviewed config/providers.docker.json and config/providers.json; these are application AI-provider settings, not proxy endpoint feeds. No feed was imported.",
       "tracking_issue": {
         "number": 196,
         "url": "https://github.com/gfpcom/free-proxy-list/issues/196"
       },
-      "source_issue": 21
+      "source_issue": 21,
+      "last_reviewed_at": "2026-12-05T01:27:04Z"
     },
     {
       "repository": "sylvanaswindrunner-proxy/free-proxy-list",
@@ -1813,14 +1819,15 @@
         "results/sensitivity_results.json",
         "results/siren_benchmark_results.json"
       ],
-      "status": "pending",
+      "status": "unsupported",
       "category": "triage",
-      "decision": "Pending: candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
+      "decision": "Reviewed results/ablation_results.json, results/sensitivity_results.json, and results/siren_benchmark_results.json; all contain benchmark metrics, not proxy records. No feed was imported.",
       "tracking_issue": {
         "number": 196,
         "url": "https://github.com/gfpcom/free-proxy-list/issues/196"
       },
-      "source_issue": 21
+      "source_issue": 21,
+      "last_reviewed_at": "2026-12-05T01:27:04Z"
     },
     {
       "repository": "alvintierney-ui/ebay-view-bot",
@@ -1829,14 +1836,15 @@
       "candidate_paths": [
         "Config/proxies.example.txt"
       ],
-      "status": "pending",
+      "status": "empty",
       "category": "triage",
-      "decision": "Pending: candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
+      "decision": "Reviewed Config/proxies.example.txt; it contains only a comment and no proxy entries. No feed was imported.",
       "tracking_issue": {
         "number": 196,
         "url": "https://github.com/gfpcom/free-proxy-list/issues/196"
       },
-      "source_issue": 21
+      "source_issue": 21,
+      "last_reviewed_at": "2026-12-05T01:27:04Z"
     },
     {
       "repository": "ShadowwwGod/free-proxy-list",
@@ -1933,14 +1941,15 @@
       "candidate_paths": [
         "benchdata/grep-results.json"
       ],
-      "status": "pending",
+      "status": "unsupported",
       "category": "triage",
-      "decision": "Pending: candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
+      "decision": "Reviewed benchdata/grep-results.json; it contains benchmark/tool-result data, not proxy endpoint records. No feed was imported.",
       "tracking_issue": {
         "number": 196,
         "url": "https://github.com/gfpcom/free-proxy-list/issues/196"
       },
-      "source_issue": 21
+      "source_issue": 21,
+      "last_reviewed_at": "2026-12-05T01:27:04Z"
     },
     {
       "repository": "gnxD3RfTT2WE/proxy-pool-free",
