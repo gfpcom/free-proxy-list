@@ -18,13 +18,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
-      contents: read
+      contents: write
       issues: write
+      pull-requests: write
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-        with:
-          persist-credentials: false
 
       - name: Install Copilot CLI
         run: |
@@ -37,7 +36,7 @@ jobs:
           COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
         run: |
           if [[ -z "$COPILOT_GITHUB_TOKEN" ]]; then
-            echo "::error::Add the COPILOT_GITHUB_TOKEN repository secret with Copilot Requests, Contents (write), and Pull requests (write) permissions."
+            echo "::error::Add the COPILOT_GITHUB_TOKEN repository secret with Copilot Requests permission."
             exit 1
           fi
 
@@ -67,38 +66,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: bash .github/skills/find-feeds/scripts/find-feeds.sh --create-pending-issues
 
-      - name: Upload candidate database
-        uses: actions/upload-artifact@v4
-        with:
-          name: proxy-feed-candidates-${{ github.run_id }}
-          path: proxy-feed-candidates.json
-          if-no-files-found: error
-
-  publish-database-pr:
-    needs: discover
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      pull-requests: write
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ github.sha }}
-          token: ${{ secrets.COPILOT_GITHUB_TOKEN }}
-
-      - name: Download candidate database
-        uses: actions/download-artifact@v4
-        with:
-          name: proxy-feed-candidates-${{ github.run_id }}
-          path: candidate-database
-
       - name: Create or update candidate database pull request
         env:
-          GH_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          cp candidate-database/proxy-feed-candidates.json proxy-feed-candidates.json
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -- proxy-feed-candidates.json
