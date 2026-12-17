@@ -37,7 +37,7 @@ jobs:
           COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
         run: |
           if [[ -z "$COPILOT_GITHUB_TOKEN" ]]; then
-            echo "::error::Add the COPILOT_GITHUB_TOKEN repository secret with Copilot Requests permission."
+            echo "::error::Add the COPILOT_GITHUB_TOKEN repository secret with Copilot Requests, Contents (write), and Pull requests (write) permissions."
             exit 1
           fi
 
@@ -74,12 +74,13 @@ jobs:
           path: proxy-feed-candidates.json
           if-no-files-found: error
 
-  commit-database:
+  publish-database-pr:
     needs: discover
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      pull-requests: write
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -92,7 +93,9 @@ jobs:
           name: proxy-feed-candidates-${{ github.run_id }}
           path: candidate-database
 
-      - name: Commit candidate database to main
+      - name: Create or update candidate database pull request
+        env:
+          GH_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
         run: |
           cp candidate-database/proxy-feed-candidates.json proxy-feed-candidates.json
           git config user.name "github-actions[bot]"
@@ -102,7 +105,22 @@ jobs:
             echo "Candidate database is unchanged."
             exit 0
           fi
+          branch="automation/find-feeds-candidates"
+          git switch -c "$branch"
           git commit \
             -m "chore(feeds): update feed candidate database" \
             -m "Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
-          git push origin HEAD:main
+          branch_ref="refs/heads/$branch"
+          expected_sha="$(git ls-remote --heads origin "$branch_ref" | awk 'NR == 1 {print $1}')"
+          git push --force-with-lease="$branch_ref:$expected_sha" origin "HEAD:$branch_ref"
+          pr_number="$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$branch" --state open --json number --jq '.[0].number')"
+          if [ -z "$pr_number" ]; then
+            gh pr create \
+              --repo "$GITHUB_REPOSITORY" \
+              --base main \
+              --head "$branch" \
+              --title "chore(feeds): update feed candidate database" \
+              --body "Updates the proxy feed candidate database from the scheduled discovery workflow. Candidates remain provisional until their feed reachability, content format, duplication, and parser support are reviewed."
+          else
+            echo "Updated existing candidate database PR #$pr_number."
+          fi
