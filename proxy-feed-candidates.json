@@ -1768,6 +1768,48 @@
       "last_imported_at": "2026-12-17T08:57:23Z"
     },
     {
+      "repository": "teknovpnhub/v2ray-subscription",
+      "url": "https://github.com/teknovpnhub/v2ray-subscription",
+      "last_pushed_utc": "2026-12-05",
+      "candidate_paths": [
+        "server_history.txt",
+        "servers.txt",
+        "servers.warp.txt"
+      ],
+      "status": "partial",
+      "category": "subscription",
+      "decision": "Partial: server_history.txt and servers.txt imported to sources/auto.txt. servers.warp.txt is Clash YAML containing only WireGuard proxies, which the current clash transformer cannot convert; support is tracked in gfpcom/free-proxy-list#230. Not included or pursued in this feed-import PR.",
+      "tracking_issue": {
+        "number": 208,
+        "url": "https://github.com/gfpcom/free-proxy-list/issues/208"
+      },
+      "source_issue": {
+        "number": 230,
+        "url": "https://github.com/gfpcom/free-proxy-list/issues/230"
+      },
+      "imported_paths": [
+        "server_history.txt",
+        "servers.txt"
+      ],
+      "duplicate_paths": [],
+      "imported_sources": [
+        {
+          "protocol": "auto",
+          "source_entry": "https://raw.githubusercontent.com/teknovpnhub/v2ray-subscription/main/server_history.txt",
+          "candidate_path": "server_history.txt",
+          "imported_at": "2026-12-17T08:57:23Z"
+        },
+        {
+          "protocol": "auto",
+          "source_entry": "https://raw.githubusercontent.com/teknovpnhub/v2ray-subscription/main/servers.txt",
+          "candidate_path": "servers.txt",
+          "imported_at": "2026-12-17T08:57:23Z"
+        }
+      ],
+      "last_reviewed_at": "2026-12-17T09:04:10Z",
+      "last_imported_at": "2026-12-17T08:57:23Z"
+    },
+    {
       "repository": "gfpcom/free-proxy-list",
       "url": "https://github.com/gfpcom/free-proxy-list",
       "last_pushed_utc": "2026-12-05",
