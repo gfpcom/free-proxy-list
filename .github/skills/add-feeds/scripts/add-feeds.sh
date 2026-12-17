@@ -147,6 +147,29 @@ source_url_exists() {
 	return 1
 }
 
+is_first_party_url() {
+	local url="$1"
+	local host path
+	if [[ "$url" =~ ^https?://([^/:?#]+)([^?#]*) ]]; then
+		host="${BASH_REMATCH[1],,}"
+		path="${BASH_REMATCH[2],,}"
+	else
+		return 1
+	fi
+	host="${host##*@}"
+	host="${host%.}"
+	host="${host%%:*}"
+
+	if [[ "$host" == getfreeproxy.com || "$host" == *.getfreeproxy.com ]]; then
+		return 0
+	fi
+	if [[ "$host" == github.com || "$host" == www.github.com || "$host" == raw.githubusercontent.com ]] &&
+		[[ "$path" =~ ^/gfpcom/free-proxy-list(\.git)?(/|$) ]]; then
+		return 0
+	fi
+	return 1
+}
+
 matches_expected_format() {
 	local sample_file="$1"
 	local parser_name="$2"
@@ -235,6 +258,11 @@ while IFS= read -r manifest_line || [[ -n "$manifest_line" ]]; do
 	fi
 	if [[ "$url" != https://* && "$url" != http://* ]]; then
 		printf 'Line %s: feed URL must use HTTP or HTTPS.\n' "$line_number" >&2
+		has_errors=true
+		continue
+	fi
+	if is_first_party_url "$url"; then
+		printf 'Line %s: first-party feed URL is excluded: %s\n' "$line_number" "$url" >&2
 		has_errors=true
 		continue
 	fi
