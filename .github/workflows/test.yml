@@ -15,6 +15,8 @@ jobs:
         go-version: '1.26'
     - name: Install curl-impersonate
       run: make install-curl-impersonate
+    - name: Test feed candidate database
+      run: bash .github/skills/tests/feed-candidates-db.test.sh
     - name: Test
       run: make test
     - name: Upload coverage reports to Codecov

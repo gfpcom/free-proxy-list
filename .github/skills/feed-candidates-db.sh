@@ -23,6 +23,23 @@ feed_candidates_db_validate() {
 	' >/dev/null <<< "$data"
 }
 
+feed_candidates_db_normalize() {
+	local data="$1"
+	jq -c '
+		if (.candidates | type) == "array" then
+			.candidates |= map(
+				if (.source_issue | type) == "object"
+					and (.source_issue.number | type) == "number"
+					and (.source_issue.url | type) == "string"
+				then .source_issue = .source_issue.number
+				else .
+				end
+			)
+		else .
+		end
+	' <<< "$data"
+}
+
 feed_candidates_db_read() {
 	local file="$1"
 	local data
@@ -32,6 +49,10 @@ feed_candidates_db_read() {
 	fi
 	if ! data="$(jq -c '.' "$file")"; then
 		printf 'Feed candidate database is not valid JSON: %s\n' "$file" >&2
+		return 1
+	fi
+	if ! data="$(feed_candidates_db_normalize "$data")"; then
+		printf 'Unable to normalize feed candidate database: %s\n' "$file" >&2
 		return 1
 	fi
 	if ! feed_candidates_db_validate "$data"; then
@@ -45,6 +66,10 @@ feed_candidates_db_write() {
 	local file="$1"
 	local data="$2"
 	local temp_file
+	if ! data="$(feed_candidates_db_normalize "$data")"; then
+		printf 'Unable to normalize feed candidate data for %s.\n' "$file" >&2
+		return 1
+	fi
 	if ! feed_candidates_db_validate "$data"; then
 		printf 'Refusing to write invalid feed candidate data to %s.\n' "$file" >&2
 		return 1
