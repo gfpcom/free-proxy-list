@@ -2203,14 +2203,19 @@
         "media/latest-openvpn.json",
         "post-channels/telegram_proxy.json"
       ],
-      "status": "pending",
+      "status": "unsupported",
       "category": "mtproto",
-      "decision": "Candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
+      "decision": "Unsupported: both recorded raw feed paths return HTTP 404 and the candidate repository is not accessible; no feed content is available to validate or import.",
       "tracking_issue": {
         "number": 212,
         "url": "https://github.com/gfpcom/free-proxy-list/issues/212"
       },
-      "source_issue": null
+      "source_issue": null,
+      "imported_paths": [],
+      "duplicate_paths": [],
+      "imported_sources": [],
+      "last_reviewed_at": "2026-12-17T11:12:59Z",
+      "last_imported_at": "2026-12-17T11:12:59Z"
     },
     {
       "repository": "haiwanai/free-nodes",
