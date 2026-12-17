@@ -376,3 +376,4 @@ https://raw.githubusercontent.com/paranoideveloper/CoreForge-Collector2/main/sub
 https://raw.githubusercontent.com/paranoideveloper/CoreForge-Collector2/main/subscription_raw.txt
 https://raw.githubusercontent.com/splatedk-web/vless-splate-configs-country/main/subscriptions/vless.txt
 https://raw.githubusercontent.com/DTQHYW/Automatic_cawling_mibei_Nodes/main/subscriptions/clash.yaml,clash
+https://raw.githubusercontent.com/paidtrickbyrizwan-sudo/free-proxy-list/main/proxies/all.json,json:path=$.proxies[*];scheme=protocol;host=ip;port=port
