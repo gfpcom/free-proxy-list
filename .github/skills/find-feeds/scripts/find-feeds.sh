@@ -259,6 +259,8 @@ work_dir="$(mktemp -d)"
 trap 'rm -rf "$work_dir"' EXIT
 
 declare -A seen_repositories=()
+seen_repositories["gfpcom/free-proxy-list"]=1
+seen_repositories["${repo_slug,,}"]=1
 
 extract_repositories() {
 	grep -Eho 'https?://(www\.)?(raw\.githubusercontent\.com|github\.com)/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+|(^|[^A-Za-z0-9_./:-])[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+' \
