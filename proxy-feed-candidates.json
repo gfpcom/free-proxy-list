@@ -2342,43 +2342,9 @@
         "nodes-vless.txt",
         "sub.txt"
       ],
-      "status": "pending",
+      "status": "unsupported",
       "category": "subscription",
-      "decision": "Candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
-      "tracking_issue": {
-        "number": 211,
-        "url": "https://github.com/gfpcom/free-proxy-list/issues/211"
-      },
-      "source_issue": null
-    },
-    {
-      "repository": "paranoideveloper/CoreForge-Collector2",
-      "url": "https://github.com/paranoideveloper/CoreForge-Collector2",
-      "last_pushed_utc": "2026-12-05",
-      "candidate_paths": [
-        "subscription_base64.txt",
-        "subscription_raw.txt"
-      ],
-      "status": "pending",
-      "category": "subscription",
-      "decision": "Candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
-      "tracking_issue": {
-        "number": 211,
-        "url": "https://github.com/gfpcom/free-proxy-list/issues/211"
-      },
-      "source_issue": null
-    },
-    {
-      "repository": "damiryuldashbaev-oss/vless-de-subscription",
-      "url": "https://github.com/damiryuldashbaev-oss/vless-de-subscription",
-      "last_pushed_utc": "2026-12-05",
-      "candidate_paths": [
-        "sub_de.txt",
-        "sub_de_b64.txt"
-      ],
-      "status": "pending",
-      "category": "subscription",
-      "decision": "Candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
+      "decision": "nodes-vless.txt: not pursued; reachable raw file is empty (0 bytes). sub.txt: not pursued; reachable raw file is empty (0 bytes).",
       "tracking_issue": {
         "number": 211,
         "url": "https://github.com/gfpcom/free-proxy-list/issues/211"
@@ -2414,73 +2380,6 @@
       "tracking_issue": {
         "number": 215,
         "url": "https://github.com/gfpcom/free-proxy-list/issues/215"
-      },
-      "source_issue": null
-    },
-    {
-      "repository": "splatedk-web/vless-splate-configs-country",
-      "url": "https://github.com/splatedk-web/vless-splate-configs-country",
-      "last_pushed_utc": "2026-12-04",
-      "candidate_paths": [
-        "subscriptions/vless.txt"
-      ],
-      "status": "pending",
-      "category": "subscription",
-      "decision": "Candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
-      "tracking_issue": {
-        "number": 211,
-        "url": "https://github.com/gfpcom/free-proxy-list/issues/211"
-      },
-      "source_issue": null
-    },
-    {
-      "repository": "DTQHYW/Automatic_cawling_mibei_Nodes",
-      "url": "https://github.com/DTQHYW/Automatic_cawling_mibei_Nodes",
-      "last_pushed_utc": "2026-12-04",
-      "candidate_paths": [
-        "subscriptions/clash.yaml"
-      ],
-      "status": "pending",
-      "category": "subscription",
-      "decision": "Candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
-      "tracking_issue": {
-        "number": 211,
-        "url": "https://github.com/gfpcom/free-proxy-list/issues/211"
-      },
-      "source_issue": null
-    },
-    {
-      "repository": "mehrtat/vless-collector",
-      "url": "https://github.com/mehrtat/vless-collector",
-      "last_pushed_utc": "2026-12-04",
-      "candidate_paths": [
-        "sub.txt",
-        "vless.txt"
-      ],
-      "status": "pending",
-      "category": "subscription",
-      "decision": "Candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
-      "tracking_issue": {
-        "number": 211,
-        "url": "https://github.com/gfpcom/free-proxy-list/issues/211"
-      },
-      "source_issue": null
-    },
-    {
-      "repository": "dfantomasd/MyVPN-subscription",
-      "url": "https://github.com/dfantomasd/MyVPN-subscription",
-      "last_pushed_utc": "2026-12-04",
-      "candidate_paths": [
-        "public/subscription.txt",
-        "public/vless-base64.txt",
-        "public/vless.txt"
-      ],
-      "status": "pending",
-      "category": "subscription",
-      "decision": "Candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
-      "tracking_issue": {
-        "number": 211,
-        "url": "https://github.com/gfpcom/free-proxy-list/issues/211"
       },
       "source_issue": null
     }
