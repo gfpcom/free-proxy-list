@@ -1857,22 +1857,6 @@
       "source_issue": null
     },
     {
-      "repository": "Z-ikko/ZikkO-Vpn-configs",
-      "url": "https://github.com/Z-ikko/ZikkO-Vpn-configs",
-      "last_pushed_utc": "2026-12-05",
-      "candidate_paths": [
-        "sub/all.txt"
-      ],
-      "status": "pending",
-      "category": "triage",
-      "decision": "Candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
-      "tracking_issue": {
-        "number": 214,
-        "url": "https://github.com/gfpcom/free-proxy-list/issues/214"
-      },
-      "source_issue": null
-    },
-    {
       "repository": "Nexuspt753/GitHub-Sub-Scanner",
       "url": "https://github.com/Nexuspt753/GitHub-Sub-Scanner",
       "last_pushed_utc": "2026-12-05",
@@ -2146,22 +2130,6 @@
       "source_issue": null
     },
     {
-      "repository": "HamoonSoleimani/Pr0xySh4rk",
-      "url": "https://github.com/HamoonSoleimani/Pr0xySh4rk",
-      "last_pushed_utc": "2026-12-04",
-      "candidate_paths": [
-        "Pr0xySh4rk_SubBase64.txt"
-      ],
-      "status": "pending",
-      "category": "triage",
-      "decision": "Candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
-      "tracking_issue": {
-        "number": 214,
-        "url": "https://github.com/gfpcom/free-proxy-list/issues/214"
-      },
-      "source_issue": null
-    },
-    {
       "repository": "Silentely/AdBlock-Acceleration",
       "url": "https://github.com/Silentely/AdBlock-Acceleration",
       "last_pushed_utc": "2026-12-04",
@@ -2229,22 +2197,6 @@
       "tracking_issue": {
         "number": 213,
         "url": "https://github.com/gfpcom/free-proxy-list/issues/213"
-      },
-      "source_issue": null
-    },
-    {
-      "repository": "Andrejewild/bypass-whitelist-vpn",
-      "url": "https://github.com/Andrejewild/bypass-whitelist-vpn",
-      "last_pushed_utc": "2026-12-05",
-      "candidate_paths": [
-        "sub.txt"
-      ],
-      "status": "pending",
-      "category": "triage",
-      "decision": "Candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
-      "tracking_issue": {
-        "number": 214,
-        "url": "https://github.com/gfpcom/free-proxy-list/issues/214"
       },
       "source_issue": null
     },
@@ -2345,9 +2297,9 @@
       "candidate_paths": [
         "sub/all.txt"
       ],
-      "status": "pending",
+      "status": "unavailable",
       "category": "triage",
-      "decision": "Candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
+      "decision": "Unavailable: the listed raw path sub/all.txt returns HTTP 404. Alternative repository paths sub/bl.txt, sub/fullbl.txt, and sub/wl.txt contain mixed-scheme URI feeds, but they were not listed for import in this candidate issue and are intentionally not pursued.",
       "tracking_issue": {
         "number": 214,
         "url": "https://github.com/gfpcom/free-proxy-list/issues/214"
