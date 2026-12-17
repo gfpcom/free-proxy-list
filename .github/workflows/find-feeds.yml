@@ -86,6 +86,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
+          token: ${{ secrets.COPILOT_GITHUB_TOKEN }}
 
       - name: Download candidate database
         uses: actions/download-artifact@v4
