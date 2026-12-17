@@ -47,13 +47,20 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           FIND_FEEDS_LIMIT: 50
         run: |
+          set -o pipefail
+          output_file="$RUNNER_TEMP/copilot-output.log"
           copilot \
             --prompt "/find-feeds" \
-            --silent \
-            --available-tools shell \
             --allow-tool='shell' \
+            --allow-tool='read' \
+            --allow-tool='write' \
             --deny-tool='shell(git push)' \
-            --deny-tool='shell(git commit)'
+            --deny-tool='shell(git commit)' \
+            --no-color 2>&1 | tee "$output_file"
+          if grep -Fq 'Unable to run `/find-feeds`:' "$output_file"; then
+            echo "::error::Copilot could not execute the /find-feeds skill."
+            exit 1
+          fi
 
       - name: Backfill issues for pending candidates
         env:
