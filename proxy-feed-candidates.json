@@ -1857,24 +1857,6 @@
       "source_issue": null
     },
     {
-      "repository": "paidtrickbyrizwan-sudo/free-proxy-list",
-      "url": "https://github.com/paidtrickbyrizwan-sudo/free-proxy-list",
-      "last_pushed_utc": "2026-12-04",
-      "candidate_paths": [
-        "proxies/all.json",
-        "proxies/all.txt",
-        "proxies/http.txt"
-      ],
-      "status": "pending",
-      "category": "proxy-list",
-      "decision": "Candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
-      "tracking_issue": {
-        "number": 213,
-        "url": "https://github.com/gfpcom/free-proxy-list/issues/213"
-      },
-      "source_issue": null
-    },
-    {
       "repository": "Z-ikko/ZikkO-Vpn-configs",
       "url": "https://github.com/Z-ikko/ZikkO-Vpn-configs",
       "last_pushed_utc": "2026-12-05",
@@ -2241,9 +2223,9 @@
       "candidate_paths": [
         "build/licenses/free-turn-proxy-LICENSE.txt"
       ],
-      "status": "pending",
+      "status": "unsupported",
       "category": "proxy-list",
-      "decision": "Candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
+      "decision": "Unsupported: build/licenses/free-turn-proxy-LICENSE.txt is a Happy Bunny License text file, not a proxy feed; no proxy records or supported feed format are present.",
       "tracking_issue": {
         "number": 213,
         "url": "https://github.com/gfpcom/free-proxy-list/issues/213"
