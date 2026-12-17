@@ -1810,6 +1810,38 @@
       "last_imported_at": "2026-12-17T08:57:23Z"
     },
     {
+      "repository": "luckylukam/tel-fetch1",
+      "url": "https://github.com/luckylukam/tel-fetch1",
+      "last_pushed_utc": "2026-12-05",
+      "candidate_paths": [
+        "output/clash.yaml",
+        "output/clash_untested.yaml",
+        "output/singbox.json"
+      ],
+      "status": "partial",
+      "category": "subscription",
+      "decision": "Partial: output/singbox.json imported to sources/auto.txt. output/clash.yaml and output/clash_untested.yaml contain proxy records, but both Clash YAML documents use invalid UTF-16 surrogate-pair escapes (for example, \\ud83c\\udf4b) in proxy-groups; the Go YAML decoder rejects the whole document. These two paths are omitted and will not be pursued in this feed-import PR.",
+      "tracking_issue": {
+        "number": 208,
+        "url": "https://github.com/gfpcom/free-proxy-list/issues/208"
+      },
+      "source_issue": null,
+      "imported_paths": [
+        "output/singbox.json"
+      ],
+      "duplicate_paths": [],
+      "imported_sources": [
+        {
+          "protocol": "auto",
+          "source_entry": "https://raw.githubusercontent.com/luckylukam/tel-fetch1/main/output/singbox.json,singbox",
+          "candidate_path": "output/singbox.json",
+          "imported_at": "2026-12-17T08:57:23Z"
+        }
+      ],
+      "last_reviewed_at": "2026-12-17T09:08:09Z",
+      "last_imported_at": "2026-12-17T08:57:23Z"
+    },
+    {
       "repository": "gfpcom/free-proxy-list",
       "url": "https://github.com/gfpcom/free-proxy-list",
       "last_pushed_utc": "2026-12-05",
