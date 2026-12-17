@@ -2196,74 +2196,6 @@
       "source_issue": null
     },
     {
-      "repository": "rostamimohammadamin8-dot/v2ray-new-version",
-      "url": "https://github.com/rostamimohammadamin8-dot/v2ray-new-version",
-      "last_pushed_utc": "2026-12-04",
-      "candidate_paths": [
-        "sub.txt"
-      ],
-      "status": "pending",
-      "category": "subscription",
-      "decision": "Candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
-      "tracking_issue": {
-        "number": 210,
-        "url": "https://github.com/gfpcom/free-proxy-list/issues/210"
-      },
-      "source_issue": null
-    },
-    {
-      "repository": "ssnn20012001-bot/v2ray-sub",
-      "url": "https://github.com/ssnn20012001-bot/v2ray-sub",
-      "last_pushed_utc": "2026-12-04",
-      "candidate_paths": [
-        "nodes.txt",
-        "nodes_base64.txt"
-      ],
-      "status": "pending",
-      "category": "subscription",
-      "decision": "Candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
-      "tracking_issue": {
-        "number": 210,
-        "url": "https://github.com/gfpcom/free-proxy-list/issues/210"
-      },
-      "source_issue": null
-    },
-    {
-      "repository": "lorenzazy7kenyon/free-vpn-subscriptions",
-      "url": "https://github.com/lorenzazy7kenyon/free-vpn-subscriptions",
-      "last_pushed_utc": "2026-12-04",
-      "candidate_paths": [
-        "output/by-country/clash-AE.yaml",
-        "output/by-country/clash-AL.yaml",
-        "output/by-country/clash-AM.yaml"
-      ],
-      "status": "pending",
-      "category": "subscription",
-      "decision": "Candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
-      "tracking_issue": {
-        "number": 210,
-        "url": "https://github.com/gfpcom/free-proxy-list/issues/210"
-      },
-      "source_issue": null
-    },
-    {
-      "repository": "SadeghSharbaf/v2ray-subscription",
-      "url": "https://github.com/SadeghSharbaf/v2ray-subscription",
-      "last_pushed_utc": "2026-12-05",
-      "candidate_paths": [
-        "subscription.txt",
-        "subscription_base64.txt"
-      ],
-      "status": "pending",
-      "category": "subscription",
-      "decision": "Candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
-      "tracking_issue": {
-        "number": 210,
-        "url": "https://github.com/gfpcom/free-proxy-list/issues/210"
-      },
-      "source_issue": null
-    },
-    {
       "repository": "sinavm/sinavm",
       "url": "https://github.com/sinavm/sinavm",
       "last_pushed_utc": "2026-12-04",
@@ -2298,23 +2230,6 @@
       "source_issue": null
     },
     {
-      "repository": "miraali1372/mirsub",
-      "url": "https://github.com/miraali1372/mirsub",
-      "last_pushed_utc": "2026-12-05",
-      "candidate_paths": [
-        "subscription.txt",
-        "subscription_b64.txt"
-      ],
-      "status": "pending",
-      "category": "subscription",
-      "decision": "Candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
-      "tracking_issue": {
-        "number": 210,
-        "url": "https://github.com/gfpcom/free-proxy-list/issues/210"
-      },
-      "source_issue": null
-    },
-    {
       "repository": "ValenokMC/SvoRay",
       "url": "https://github.com/ValenokMC/SvoRay",
       "last_pushed_utc": "2026-12-05",
@@ -2327,40 +2242,6 @@
       "tracking_issue": {
         "number": 213,
         "url": "https://github.com/gfpcom/free-proxy-list/issues/213"
-      },
-      "source_issue": null
-    },
-    {
-      "repository": "Dima198987/vless-neko-subscription",
-      "url": "https://github.com/Dima198987/vless-neko-subscription",
-      "last_pushed_utc": "2026-12-05",
-      "candidate_paths": [
-        "vless_configs.txt"
-      ],
-      "status": "pending",
-      "category": "subscription",
-      "decision": "Candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
-      "tracking_issue": {
-        "number": 210,
-        "url": "https://github.com/gfpcom/free-proxy-list/issues/210"
-      },
-      "source_issue": null
-    },
-    {
-      "repository": "zxcursedzxc0721/vless-subscriptions",
-      "url": "https://github.com/zxcursedzxc0721/vless-subscriptions",
-      "last_pushed_utc": "2026-12-05",
-      "candidate_paths": [
-        "all/vless.txt",
-        "domain/vless.txt",
-        "euro/vless.txt"
-      ],
-      "status": "pending",
-      "category": "subscription",
-      "decision": "Candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
-      "tracking_issue": {
-        "number": 210,
-        "url": "https://github.com/gfpcom/free-proxy-list/issues/210"
       },
       "source_issue": null
     },
@@ -2388,14 +2269,28 @@
         "All.txt",
         "Vless.txt"
       ],
-      "status": "pending",
+      "status": "partial",
       "category": "subscription",
-      "decision": "Candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
+      "decision": "All.txt: not pursued; it contains IP#comment records without ports rather than usable proxy endpoints. Vless.txt: imported to sources/vless.txt.",
       "tracking_issue": {
         "number": 210,
         "url": "https://github.com/gfpcom/free-proxy-list/issues/210"
       },
-      "source_issue": null
+      "source_issue": null,
+      "imported_paths": [
+        "Vless.txt"
+      ],
+      "duplicate_paths": [],
+      "imported_sources": [
+        {
+          "protocol": "vless",
+          "source_entry": "https://raw.githubusercontent.com/gslege/CloudflareIP/main/Vless.txt",
+          "candidate_path": "Vless.txt",
+          "imported_at": "2026-12-17T10:56:20Z"
+        }
+      ],
+      "last_reviewed_at": "2026-12-17T10:56:20Z",
+      "last_imported_at": "2026-12-17T10:56:20Z"
     },
     {
       "repository": "vaindeg/lanes-zero-leak-router",
@@ -2404,14 +2299,19 @@
       "candidate_paths": [
         "Licenses/LICENSE-sing-box.txt"
       ],
-      "status": "pending",
+      "status": "unsupported",
       "category": "subscription",
-      "decision": "Candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
+      "decision": "Licenses/LICENSE-sing-box.txt: not pursued; raw URL returns HTTP 404.",
       "tracking_issue": {
         "number": 210,
         "url": "https://github.com/gfpcom/free-proxy-list/issues/210"
       },
-      "source_issue": null
+      "source_issue": null,
+      "imported_paths": [],
+      "duplicate_paths": [],
+      "imported_sources": [],
+      "last_reviewed_at": "2026-12-17T10:56:20Z",
+      "last_imported_at": "2026-12-17T10:56:20Z"
     },
     {
       "repository": "Maoyangui/m-ui",
@@ -2420,14 +2320,19 @@
       "candidate_paths": [
         "site/demo/sub-templates.json"
       ],
-      "status": "pending",
+      "status": "unsupported",
       "category": "subscription",
-      "decision": "Candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
+      "decision": "site/demo/sub-templates.json: not pursued; it is a JSON template document, not a proxy feed.",
       "tracking_issue": {
         "number": 210,
         "url": "https://github.com/gfpcom/free-proxy-list/issues/210"
       },
-      "source_issue": null
+      "source_issue": null,
+      "imported_paths": [],
+      "duplicate_paths": [],
+      "imported_sources": [],
+      "last_reviewed_at": "2026-12-17T10:56:20Z",
+      "last_imported_at": "2026-12-17T10:56:20Z"
     },
     {
       "repository": "dj8dddzy96-sys/nodegong-nodes",
