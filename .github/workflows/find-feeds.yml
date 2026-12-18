@@ -20,8 +20,6 @@ jobs:
     permissions:
       contents: write
       issues: write
-    env:
-      FIND_FEEDS_ISSUE_REPOSITORY: gfpcom/free-proxy-list
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -45,7 +43,6 @@ jobs:
         env:
           COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
           GH_TOKEN: ${{ github.token }}
-          FIND_FEEDS_DEFER_ISSUES: 'true'
           FIND_FEEDS_LIMIT: 50
         run: |
           set -o pipefail
