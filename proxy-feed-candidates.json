@@ -3165,6 +3165,24 @@
       "imported_sources": [],
       "last_reviewed_at": "2026-12-18T01:46:33Z",
       "last_imported_at": "2026-12-18T01:46:33Z"
+    },
+    {
+      "repository": "prodkot/kot",
+      "url": "https://github.com/prodkot/kot",
+      "last_pushed_utc": "2026-12-11",
+      "candidate_paths": [
+        "Core/TelegramProxyLicense.txt",
+        "licenses/sing-box-Go-NOTICES.txt",
+        "licenses/sing-box-LICENSE.txt"
+      ],
+      "status": "unsupported",
+      "category": "mtproto",
+      "decision": "All candidate paths are license/legal text, not proxy feeds: Core/TelegramProxyLicense.txt is an MIT license; licenses/sing-box-Go-NOTICES.txt contains third-party Go module notices; licenses/sing-box-LICENSE.txt contains the sing-box GPL notice. No feed format-support issue is needed because there are no useful proxy records to implement support for.",
+      "tracking_issue": {
+        "number": 223,
+        "url": "https://github.com/gfpcom/free-proxy-list/issues/223"
+      },
+      "source_issue": null
     }
   ]
 }
