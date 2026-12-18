@@ -8,6 +8,7 @@ dry_run=false
 candidates_file="${FIND_FEEDS_CANDIDATES_FILE:-}"
 candidates_only=false
 create_pending_issues=false
+defer_issues="${FIND_FEEDS_DEFER_ISSUES:-false}"
 
 while (( $# > 0 )); do
 	case "$1" in
@@ -29,6 +30,10 @@ done
 
 if ! [[ "$limit" =~ ^[1-9][0-9]*$ ]]; then
 	printf 'FIND_FEEDS_LIMIT must be a positive integer.\n' >&2
+	exit 2
+fi
+if [[ "$defer_issues" != true && "$defer_issues" != false ]]; then
+	printf 'FIND_FEEDS_DEFER_ISSUES must be true or false.\n' >&2
 	exit 2
 fi
 if (( limit > 50 )); then
@@ -82,9 +87,13 @@ run_gh() {
 
 run_gh auth status >/dev/null
 
-repo_slug="$(run_gh repo view --json nameWithOwner --jq .nameWithOwner)"
-source_dir="$(git rev-parse --show-toplevel)/sources"
+repo_slug="${FIND_FEEDS_ISSUE_REPOSITORY:-$(run_gh repo view --json nameWithOwner --jq .nameWithOwner)}"
+source_dir="${FIND_FEEDS_SOURCE_DIR:-$(git rev-parse --show-toplevel)/sources}"
 todo_file="$(git rev-parse --show-toplevel)/proxy-feed-candidates.json"
+if [[ ! -d "$source_dir" ]]; then
+	printf 'Source registry directory does not exist: %s\n' "$source_dir" >&2
+	exit 1
+fi
 todo_data="$(feed_candidates_db_read "$todo_file")" || exit 1
 
 category_label() {
@@ -590,6 +599,10 @@ if [[ "$dry_run" == true ]]; then
 		done
 	done
 else
+	if [[ "$defer_issues" == true ]]; then
+		printf 'Recorded %d candidate(s); tracking issue creation deferred.\n' "${#rows[@]}"
+		exit 0
+	fi
 	issue_catalog="$(run_gh issue list --repo "$repo_slug" --state all --limit 1000 --json number,title,body,url)"
 	declare -A discovered_batches=()
 	for index in "${!rows[@]}"; do
