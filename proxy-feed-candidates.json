@@ -2352,14 +2352,35 @@
         "sub/base64/all.txt",
         "sub/base64/trojan.txt"
       ],
-      "status": "pending",
+      "status": "partial",
       "category": "subscription",
-      "decision": "Candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
+      "decision": "Partially imported: sub/base64/all.txt and sub/base64/trojan.txt were added to sources/auto.txt and sources/trojan.txt. rules/singbox-ru-direct.json is a Sing-box routing ruleset, not a proxy feed, so it was intentionally not pursued.",
       "tracking_issue": {
-        "number": 240,
-        "url": "https://github.com/gfpcom/free-proxy-list/issues/240"
+        "number": 220,
+        "url": "https://github.com/gfpcom/free-proxy-list/issues/220"
       },
-      "source_issue": null
+      "source_issue": null,
+      "imported_paths": [
+        "sub/base64/all.txt",
+        "sub/base64/trojan.txt"
+      ],
+      "duplicate_paths": [],
+      "imported_sources": [
+        {
+          "protocol": "auto",
+          "source_entry": "https://raw.githubusercontent.com/TelegaVPN/free-vpn-keys/main/sub/base64/all.txt,base64",
+          "candidate_path": "sub/base64/all.txt",
+          "imported_at": "2026-12-18T01:24:41Z"
+        },
+        {
+          "protocol": "trojan",
+          "source_entry": "https://raw.githubusercontent.com/TelegaVPN/free-vpn-keys/main/sub/base64/trojan.txt,base64",
+          "candidate_path": "sub/base64/trojan.txt",
+          "imported_at": "2026-12-18T01:24:41Z"
+        }
+      ],
+      "last_reviewed_at": "2026-12-18T01:24:41Z",
+      "last_imported_at": "2026-12-18T01:24:41Z"
     },
     {
       "repository": "javadz501/SUB0",
@@ -2369,24 +2390,6 @@
         "configs/clash_configs_all.yaml",
         "configs/clash_configs_max.yaml",
         "configs/clash_configs_secure.yaml"
-      ],
-      "status": "pending",
-      "category": "subscription",
-      "decision": "Candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
-      "tracking_issue": {
-        "number": 240,
-        "url": "https://github.com/gfpcom/free-proxy-list/issues/240"
-      },
-      "source_issue": null
-    },
-    {
-      "repository": "AriyanMLZM/github-v2ray-configs",
-      "url": "https://github.com/AriyanMLZM/github-v2ray-configs",
-      "last_pushed_utc": "2026-12-18",
-      "candidate_paths": [
-        "All/All_Configs_Sub.txt",
-        "All/Base64/All_Configs_base64_Sub.txt",
-        "Splitted-By_Protocol/Base64/hy2_base64.txt"
       ],
       "status": "pending",
       "category": "subscription",
@@ -2847,48 +2850,12 @@
       "source_issue": null
     },
     {
-      "repository": "CAA-Family/CAA_V2ray",
-      "url": "https://github.com/CAA-Family/CAA_V2ray",
-      "last_pushed_utc": "2026-12-17",
-      "candidate_paths": [
-        "splitted/by-protocol/hy2.txt",
-        "splitted/by-protocol/trojan.txt",
-        "splitted/by-protocol/vless.txt"
-      ],
-      "status": "pending",
-      "category": "subscription",
-      "decision": "Candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
-      "tracking_issue": {
-        "number": 246,
-        "url": "https://github.com/gfpcom/free-proxy-list/issues/246"
-      },
-      "source_issue": null
-    },
-    {
       "repository": "arsalan-codes/configx2ray-singbox",
       "url": "https://github.com/arsalan-codes/configx2ray-singbox",
       "last_pushed_utc": "2026-12-17",
       "candidate_paths": [
         "dist/singbox.json",
         "dist/subscription.txt"
-      ],
-      "status": "pending",
-      "category": "subscription",
-      "decision": "Candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
-      "tracking_issue": {
-        "number": 246,
-        "url": "https://github.com/gfpcom/free-proxy-list/issues/246"
-      },
-      "source_issue": null
-    },
-    {
-      "repository": "such757/freeip",
-      "url": "https://github.com/such757/freeip",
-      "last_pushed_utc": "2026-12-17",
-      "candidate_paths": [
-        "output/by-country/clash-AE.yaml",
-        "output/by-country/clash-AR.yaml",
-        "output/by-country/clash-AT.yaml"
       ],
       "status": "pending",
       "category": "subscription",
@@ -3189,6 +3156,71 @@
         "url": "https://github.com/gfpcom/free-proxy-list/issues/225"
       },
       "source_issue": null
+    },
+    {
+      "repository": "liketolivefree/kobabi",
+      "url": "https://github.com/liketolivefree/kobabi",
+      "last_pushed_utc": "2026-12-14",
+      "candidate_paths": [
+        "clash_mt_ir_prov_f.yaml",
+        "clash_mt_ir_prov_f2.yaml",
+        "clash_mt_ir_prov_l.yaml"
+      ],
+      "status": "unsupported",
+      "category": "subscription",
+      "decision": "Unsupported: all three candidate Clash documents declare remote proxy-providers and no inline proxies array. The Clash transformer cannot resolve provider URLs. Separate support issue: https://github.com/gfpcom/free-proxy-list/issues/254.",
+      "tracking_issue": {
+        "number": 220,
+        "url": "https://github.com/gfpcom/free-proxy-list/issues/220"
+      },
+      "source_issue": null,
+      "imported_paths": [],
+      "duplicate_paths": [],
+      "imported_sources": [],
+      "last_reviewed_at": "2026-12-18T01:24:41Z",
+      "last_imported_at": "2026-12-18T01:24:41Z"
+    },
+    {
+      "repository": "thejohnbernard/danhiil",
+      "url": "https://github.com/thejohnbernard/danhiil",
+      "last_pushed_utc": "2026-12-17",
+      "candidate_paths": [
+        "output/danhiil-clash.yaml"
+      ],
+      "status": "unavailable",
+      "category": "subscription",
+      "decision": "Unavailable: output/danhiil-clash.yaml returned HTTP 404.",
+      "tracking_issue": {
+        "number": 220,
+        "url": "https://github.com/gfpcom/free-proxy-list/issues/220"
+      },
+      "source_issue": null,
+      "imported_paths": [],
+      "duplicate_paths": [],
+      "imported_sources": [],
+      "last_reviewed_at": "2026-12-18T01:24:41Z",
+      "last_imported_at": "2026-12-18T01:24:41Z"
+    },
+    {
+      "repository": "siruoren/Proxy_List",
+      "url": "https://github.com/siruoren/Proxy_List",
+      "last_pushed_utc": "2026-12-17",
+      "candidate_paths": [
+        "scripts/20261216-clash.yaml"
+      ],
+      "status": "unavailable",
+      "category": "subscription",
+      "decision": "Unavailable: scripts/20261216-clash.yaml returned HTTP 200 but only contained a redirect page, not proxy data.",
+      "tracking_issue": {
+        "number": 220,
+        "url": "https://github.com/gfpcom/free-proxy-list/issues/220"
+      },
+      "source_issue": null,
+      "imported_paths": [],
+      "duplicate_paths": [],
+      "imported_sources": [],
+      "last_reviewed_at": "2026-12-18T01:24:41Z",
+      "last_imported_at": "2026-12-18T01:24:41Z"
     }
   ]
 }
