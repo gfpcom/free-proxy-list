@@ -2511,24 +2511,6 @@
       "source_issue": null
     },
     {
-      "repository": "arg9244/V2R-Subs",
-      "url": "https://github.com/arg9244/V2R-Subs",
-      "last_pushed_utc": "2026-12-16",
-      "candidate_paths": [
-        "mihomo/mix.yaml",
-        "mihomo/protocol/socks5.yaml",
-        "mihomo/protocol/trojan.yaml"
-      ],
-      "status": "pending",
-      "category": "subscription",
-      "decision": "Candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
-      "tracking_issue": {
-        "number": 240,
-        "url": "https://github.com/gfpcom/free-proxy-list/issues/240"
-      },
-      "source_issue": null
-    },
-    {
       "repository": "mrpaster12/config-proxy-collector",
       "url": "https://github.com/mrpaster12/config-proxy-collector",
       "last_pushed_utc": "2026-12-17",
@@ -2876,41 +2858,6 @@
       "source_issue": null
     },
     {
-      "repository": "alirzza9/ConfigsHUB-VLESS",
-      "url": "https://github.com/alirzza9/ConfigsHUB-VLESS",
-      "last_pushed_utc": "2026-12-18",
-      "candidate_paths": [
-        "sub/vless-al-plain.txt",
-        "sub/vless-al.txt",
-        "sub/vless-all-plain.txt"
-      ],
-      "status": "pending",
-      "category": "subscription",
-      "decision": "Candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
-      "tracking_issue": {
-        "number": 246,
-        "url": "https://github.com/gfpcom/free-proxy-list/issues/246"
-      },
-      "source_issue": null
-    },
-    {
-      "repository": "v2raydog-node/free-nodes",
-      "url": "https://github.com/v2raydog-node/free-nodes",
-      "last_pushed_utc": "2026-12-18",
-      "candidate_paths": [
-        "clash.yaml",
-        "nodes.txt"
-      ],
-      "status": "pending",
-      "category": "subscription",
-      "decision": "Candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
-      "tracking_issue": {
-        "number": 246,
-        "url": "https://github.com/gfpcom/free-proxy-list/issues/246"
-      },
-      "source_issue": null
-    },
-    {
       "repository": "Aethersailor/Custom_OpenClash_Rules",
       "url": "https://github.com/Aethersailor/Custom_OpenClash_Rules",
       "last_pushed_utc": "2026-12-17",
@@ -2919,14 +2866,19 @@
         "cfg/yaml/Custom_Clash_Fallback.yaml",
         "cfg/yaml/Custom_Clash_Full.yaml"
       ],
-      "status": "pending",
+      "status": "partial",
       "category": "subscription",
-      "decision": "Candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
+      "decision": "Partial: no source was added. cfg/yaml/Custom_Clash.yaml, cfg/yaml/Custom_Clash_Fallback.yaml, and cfg/yaml/Custom_Clash_Full.yaml are reachable OpenClash routing/template configurations with no inline proxy records; they are not proxy feeds and will not be pursued.",
       "tracking_issue": {
-        "number": 246,
-        "url": "https://github.com/gfpcom/free-proxy-list/issues/246"
+        "number": 222,
+        "url": "https://github.com/gfpcom/free-proxy-list/issues/222"
       },
-      "source_issue": null
+      "source_issue": null,
+      "imported_paths": [],
+      "duplicate_paths": [],
+      "imported_sources": [],
+      "last_reviewed_at": "2026-12-18T01:46:33Z",
+      "last_imported_at": "2026-12-18T01:46:33Z"
     },
     {
       "repository": "satanmaker/gowave-auto-nginx",
@@ -3125,6 +3077,94 @@
       "imported_sources": [],
       "last_reviewed_at": "2026-12-18T01:24:41Z",
       "last_imported_at": "2026-12-18T01:24:41Z"
+    },
+    {
+      "repository": "Aethersailor/SubConverter-Extended",
+      "url": "https://github.com/Aethersailor/SubConverter-Extended",
+      "last_pushed_utc": "2026-12-17",
+      "candidate_paths": [
+        "base/base/shadowsocks_base.json",
+        "base/base/singbox.json",
+        "base/snippets/rename_node.txt"
+      ],
+      "status": "partial",
+      "category": "subscription",
+      "decision": "Partial: no source was added. base/base/shadowsocks_base.json and base/base/singbox.json are base configurations with no proxy outbounds, and base/snippets/rename_node.txt is a rename-rule template; none is a proxy feed and will not be pursued.",
+      "tracking_issue": {
+        "number": 222,
+        "url": "https://github.com/gfpcom/free-proxy-list/issues/222"
+      },
+      "source_issue": null,
+      "imported_paths": [],
+      "duplicate_paths": [],
+      "imported_sources": [],
+      "last_reviewed_at": "2026-12-18T01:46:33Z",
+      "last_imported_at": "2026-12-18T01:46:33Z"
+    },
+    {
+      "repository": "VadimOnix/xray-decky",
+      "url": "https://github.com/VadimOnix/xray-decky",
+      "last_pushed_utc": "2026-12-16",
+      "candidate_paths": [
+        "py_modules/backend/src/singbox_version.json"
+      ],
+      "status": "partial",
+      "category": "subscription",
+      "decision": "Partial: no source was added. py_modules/backend/src/singbox_version.json is release/version metadata for downloading Sing-box, not proxy data, and will not be pursued.",
+      "tracking_issue": {
+        "number": 222,
+        "url": "https://github.com/gfpcom/free-proxy-list/issues/222"
+      },
+      "source_issue": null,
+      "imported_paths": [],
+      "duplicate_paths": [],
+      "imported_sources": [],
+      "last_reviewed_at": "2026-12-18T01:46:33Z",
+      "last_imported_at": "2026-12-18T01:46:33Z"
+    },
+    {
+      "repository": "kazeyukiro/3m-ui",
+      "url": "https://github.com/kazeyukiro/3m-ui",
+      "last_pushed_utc": "2026-12-16",
+      "candidate_paths": [
+        "backend/internal/mihomo/config/testdata/server_outbounds.json"
+      ],
+      "status": "partial",
+      "category": "subscription",
+      "decision": "Partial: no source was added. backend/internal/mihomo/config/testdata/server_outbounds.json is test-fixture JSON containing example outbounds, not a live proxy feed, and will not be pursued.",
+      "tracking_issue": {
+        "number": 222,
+        "url": "https://github.com/gfpcom/free-proxy-list/issues/222"
+      },
+      "source_issue": null,
+      "imported_paths": [],
+      "duplicate_paths": [],
+      "imported_sources": [],
+      "last_reviewed_at": "2026-12-18T01:46:33Z",
+      "last_imported_at": "2026-12-18T01:46:33Z"
+    },
+    {
+      "repository": "yafeisun/v2raynode",
+      "url": "https://github.com/yafeisun/v2raynode",
+      "last_pushed_utc": "2026-12-16",
+      "candidate_paths": [
+        "result/20260118/clashnodecc_info.txt",
+        "result/20260118/clashnodev2ray_info.txt",
+        "result/20260118/freeclashnode_info.txt"
+      ],
+      "status": "partial",
+      "category": "subscription",
+      "decision": "Partial: no source was added. The three 2026-01-18 info files advertise subscriptions whose tested child endpoints return 'subscription expired'; they are not usable feeds and will not be pursued.",
+      "tracking_issue": {
+        "number": 222,
+        "url": "https://github.com/gfpcom/free-proxy-list/issues/222"
+      },
+      "source_issue": null,
+      "imported_paths": [],
+      "duplicate_paths": [],
+      "imported_sources": [],
+      "last_reviewed_at": "2026-12-18T01:46:33Z",
+      "last_imported_at": "2026-12-18T01:46:33Z"
     }
   ]
 }
