@@ -2334,14 +2334,23 @@
         "sub/base64/all.txt",
         "sub/base64/trojan.txt"
       ],
-      "status": "pending",
+      "status": "partial",
       "category": "subscription",
-      "decision": "Candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
+      "decision": "Partial: imported sub/base64/all.txt and sub/base64/trojan.txt into sources/auto.txt using the base64 transformer. Skipped rules/singbox-ru-direct.json because it is a routing-rule JSON document, not a proxy feed.",
       "tracking_issue": {
         "number": 240,
         "url": "https://github.com/gfpcom/free-proxy-list/issues/240"
       },
-      "source_issue": null
+      "source_issue": null,
+      "imported_paths": [
+        "sub/base64/all.txt",
+        "sub/base64/trojan.txt"
+      ],
+      "duplicate_paths": [],
+      "imported_sources": [
+        "https://raw.githubusercontent.com/TelegaVPN/telegavpn.github.io/main/sub/base64/all.txt,base64",
+        "https://raw.githubusercontent.com/TelegaVPN/telegavpn.github.io/main/sub/base64/trojan.txt,base64"
+      ]
     },
     {
       "repository": "TelegaVPN/free-vpn-keys",
@@ -2815,23 +2824,6 @@
       "source_issue": null
     },
     {
-      "repository": "Egor09390/v2ray-all-authors-sub",
-      "url": "https://github.com/Egor09390/v2ray-all-authors-sub",
-      "last_pushed_utc": "2026-12-18",
-      "candidate_paths": [
-        "all_16_direct.txt",
-        "all_configs.txt"
-      ],
-      "status": "pending",
-      "category": "subscription",
-      "decision": "Candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
-      "tracking_issue": {
-        "number": 240,
-        "url": "https://github.com/gfpcom/free-proxy-list/issues/240"
-      },
-      "source_issue": null
-    },
-    {
       "repository": "skxxxkx666/freeport-manifest",
       "url": "https://github.com/skxxxkx666/freeport-manifest",
       "last_pushed_utc": "2026-12-17",
@@ -2839,23 +2831,6 @@
         "public/free/20260729/clash.yaml",
         "public/free/20260730/clash.yaml",
         "public/free/20260731/clash.yaml"
-      ],
-      "status": "pending",
-      "category": "subscription",
-      "decision": "Candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
-      "tracking_issue": {
-        "number": 246,
-        "url": "https://github.com/gfpcom/free-proxy-list/issues/246"
-      },
-      "source_issue": null
-    },
-    {
-      "repository": "arsalan-codes/configx2ray-singbox",
-      "url": "https://github.com/arsalan-codes/configx2ray-singbox",
-      "last_pushed_utc": "2026-12-17",
-      "candidate_paths": [
-        "dist/singbox.json",
-        "dist/subscription.txt"
       ],
       "status": "pending",
       "category": "subscription",
@@ -2954,24 +2929,6 @@
       "source_issue": null
     },
     {
-      "repository": "Joey1444/v2ray-nodes",
-      "url": "https://github.com/Joey1444/v2ray-nodes",
-      "last_pushed_utc": "2026-12-17",
-      "candidate_paths": [
-        "sub-cn-plain.txt",
-        "sub-cn.txt",
-        "sub-hktw-plain.txt"
-      ],
-      "status": "pending",
-      "category": "subscription",
-      "decision": "Candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
-      "tracking_issue": {
-        "number": 246,
-        "url": "https://github.com/gfpcom/free-proxy-list/issues/246"
-      },
-      "source_issue": null
-    },
-    {
       "repository": "satanmaker/gowave-auto-nginx",
       "url": "https://github.com/satanmaker/gowave-auto-nginx",
       "last_pushed_utc": "2026-12-17",
@@ -3039,42 +2996,6 @@
       "source_issue": null
     },
     {
-      "repository": "mid8568/My-V2Ray-Nodes",
-      "url": "https://github.com/mid8568/My-V2Ray-Nodes",
-      "last_pushed_utc": "2026-12-17",
-      "candidate_paths": [
-        "alive_nodes.txt",
-        "clash.yaml",
-        "nodes.txt"
-      ],
-      "status": "pending",
-      "category": "subscription",
-      "decision": "Candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
-      "tracking_issue": {
-        "number": 247,
-        "url": "https://github.com/gfpcom/free-proxy-list/issues/247"
-      },
-      "source_issue": null
-    },
-    {
-      "repository": "happ-tmn/happ-tmn-subscriptions",
-      "url": "https://github.com/happ-tmn/happ-tmn-subscriptions",
-      "last_pushed_utc": "2026-12-17",
-      "candidate_paths": [
-        "sub/all.txt",
-        "sub/httpupgrade.txt",
-        "sub/hysteria2.txt"
-      ],
-      "status": "pending",
-      "category": "subscription",
-      "decision": "Candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
-      "tracking_issue": {
-        "number": 247,
-        "url": "https://github.com/gfpcom/free-proxy-list/issues/247"
-      },
-      "source_issue": null
-    },
-    {
       "repository": "koffecito/Kneta_v0.1",
       "url": "https://github.com/koffecito/Kneta_v0.1",
       "last_pushed_utc": "2026-12-17",
@@ -3121,23 +3042,6 @@
       "tracking_issue": {
         "number": 249,
         "url": "https://github.com/gfpcom/free-proxy-list/issues/249"
-      },
-      "source_issue": null
-    },
-    {
-      "repository": "3inker/v2ray-subscription",
-      "url": "https://github.com/3inker/v2ray-subscription",
-      "last_pushed_utc": "2026-12-17",
-      "candidate_paths": [
-        "subs/all_not_ru.txt",
-        "subs/all_ru.txt"
-      ],
-      "status": "pending",
-      "category": "subscription",
-      "decision": "Candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
-      "tracking_issue": {
-        "number": 247,
-        "url": "https://github.com/gfpcom/free-proxy-list/issues/247"
       },
       "source_issue": null
     },
