@@ -421,3 +421,4 @@ https://raw.githubusercontent.com/proxy-monster/free-proxy-list/HEAD/all.json,js
 https://raw.githubusercontent.com/proxy-monster/free-proxy-list/HEAD/countries/AL.json,json:path=$.proxies[*];scheme=protocol;host=ip;port=port
 https://raw.githubusercontent.com/bond2bill/free-proxies/HEAD/proxies.json,json:path=$.proxies[*];uri=proxy
 https://raw.githubusercontent.com/EPODONIOSz/YUEL/HEAD/data/out/all.json,json:path=$[*];scheme=type;host=ip;port=port
+https://raw.githubusercontent.com/koffecito/Kneta_v0.1/main/sub/all.txt

@@ -2416,14 +2416,18 @@
       "candidate_paths": [
         "scripts/own_nodes.example.json"
       ],
-      "status": "pending",
+      "status": "partial",
       "category": "triage",
-      "decision": "Candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
+      "decision": "Partial: the Kneta subscription was imported; scripts/own_nodes.example.json was reviewed and excluded because it is a private own-node template with WireGuard placeholders, not a usable public proxy feed.",
       "tracking_issue": {
         "number": 225,
         "url": "https://github.com/gfpcom/free-proxy-list/issues/225"
       },
-      "source_issue": null
+      "source_issue": null,
+      "imported_paths": [],
+      "duplicate_paths": [],
+      "imported_sources": [],
+      "last_reviewed_at": "2026-12-18T02:02:41Z"
     },
     {
       "repository": "Daey886/warp-nodes",
@@ -2879,14 +2883,18 @@
       "candidate_paths": [
         "sing-box-rules.json"
       ],
-      "status": "pending",
+      "status": "partial",
       "category": "triage",
-      "decision": "Candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
+      "decision": "Partial: the Kneta subscription was imported; sing-box-rules.json was reviewed and excluded because it contains routing rules and no top-level proxy outbounds.",
       "tracking_issue": {
         "number": 225,
         "url": "https://github.com/gfpcom/free-proxy-list/issues/225"
       },
-      "source_issue": null
+      "source_issue": null,
+      "imported_paths": [],
+      "duplicate_paths": [],
+      "imported_sources": [],
+      "last_reviewed_at": "2026-12-18T02:02:41Z"
     },
     {
       "repository": "skxxxkx666/freeport-manifest",
@@ -3031,22 +3039,6 @@
       "tracking_issue": {
         "number": 250,
         "url": "https://github.com/gfpcom/free-proxy-list/issues/250"
-      },
-      "source_issue": null
-    },
-    {
-      "repository": "koffecito/Kneta_v0.1",
-      "url": "https://github.com/koffecito/Kneta_v0.1",
-      "last_pushed_utc": "2026-12-17",
-      "candidate_paths": [
-        "sub/all.txt"
-      ],
-      "status": "pending",
-      "category": "triage",
-      "decision": "Candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
-      "tracking_issue": {
-        "number": 225,
-        "url": "https://github.com/gfpcom/free-proxy-list/issues/225"
       },
       "source_issue": null
     },
