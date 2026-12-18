@@ -2554,14 +2554,28 @@
         "proxies.json",
         "proxies.txt"
       ],
-      "status": "pending",
+      "status": "partial",
       "category": "proxy-list",
-      "decision": "Candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
+      "decision": "Partial: proxies.json imported to sources/auto.txt. proxies.txt contains whitespace-separated bare endpoints unsupported by the current text parser; not pursued in this PR.",
       "tracking_issue": {
         "number": 248,
         "url": "https://github.com/gfpcom/free-proxy-list/issues/248"
       },
-      "source_issue": null
+      "source_issue": null,
+      "imported_paths": [
+        "proxies.json"
+      ],
+      "duplicate_paths": [],
+      "imported_sources": [
+        {
+          "protocol": "auto",
+          "source_entry": "https://raw.githubusercontent.com/iddono13/proxy-list/HEAD/proxies.json,json:path=$.proxies[*];uri=url",
+          "candidate_path": "proxies.json",
+          "imported_at": "2026-12-18T01:58:49Z"
+        }
+      ],
+      "last_reviewed_at": "2026-12-18T01:58:49Z",
+      "last_imported_at": "2026-12-18T01:58:49Z"
     },
     {
       "repository": "proxy-monster/free-proxy-list",
@@ -2572,14 +2586,35 @@
         "all.txt",
         "countries/AL.json"
       ],
-      "status": "pending",
+      "status": "partial",
       "category": "proxy-list",
-      "decision": "Candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
+      "decision": "Partial: all.json and countries/AL.json imported to sources/auto.txt. all.txt is reachable whitespace-separated mixed-scheme text; unsupported support is tracked in gfpcom/free-proxy-list#259 and not pursued in this PR.",
       "tracking_issue": {
         "number": 248,
         "url": "https://github.com/gfpcom/free-proxy-list/issues/248"
       },
-      "source_issue": null
+      "source_issue": 259,
+      "imported_paths": [
+        "all.json",
+        "countries/AL.json"
+      ],
+      "duplicate_paths": [],
+      "imported_sources": [
+        {
+          "protocol": "auto",
+          "source_entry": "https://raw.githubusercontent.com/proxy-monster/free-proxy-list/HEAD/all.json,json:path=$.proxies[*];scheme=protocol;host=ip;port=port",
+          "candidate_path": "all.json",
+          "imported_at": "2026-12-18T01:58:49Z"
+        },
+        {
+          "protocol": "auto",
+          "source_entry": "https://raw.githubusercontent.com/proxy-monster/free-proxy-list/HEAD/countries/AL.json,json:path=$.proxies[*];scheme=protocol;host=ip;port=port",
+          "candidate_path": "countries/AL.json",
+          "imported_at": "2026-12-18T01:58:49Z"
+        }
+      ],
+      "last_reviewed_at": "2026-12-18T01:58:49Z",
+      "last_imported_at": "2026-12-18T01:58:49Z"
     },
     {
       "repository": "open-web-security/open-suite",
@@ -2608,14 +2643,28 @@
         "data/out/by-country/AE/http.txt",
         "data/out/by-country/AE/socks5.txt"
       ],
-      "status": "pending",
+      "status": "partial",
       "category": "proxy-list",
-      "decision": "Candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
+      "decision": "Partial: data/out/all.json imported to sources/auto.txt. data/out/by-country/AF/socks4.txt is HTTP 404. data/out/by-country/AL/http.txt contains a comment-prefixed URI line and is not pursued; no other path matched the listed batch.",
       "tracking_issue": {
         "number": 248,
         "url": "https://github.com/gfpcom/free-proxy-list/issues/248"
       },
-      "source_issue": null
+      "source_issue": null,
+      "imported_paths": [
+        "data/out/all.json"
+      ],
+      "duplicate_paths": [],
+      "imported_sources": [
+        {
+          "protocol": "auto",
+          "source_entry": "https://raw.githubusercontent.com/EPODONIOSz/YUEL/HEAD/data/out/all.json,json:path=$[*];scheme=type;host=ip;port=port",
+          "candidate_path": "data/out/all.json",
+          "imported_at": "2026-12-18T01:58:49Z"
+        }
+      ],
+      "last_reviewed_at": "2026-12-18T01:58:49Z",
+      "last_imported_at": "2026-12-18T01:58:49Z"
     },
     {
       "repository": "bond2bill/free-proxies",
@@ -2626,14 +2675,28 @@
         "https.txt",
         "proxies.json"
       ],
-      "status": "pending",
+      "status": "partial",
       "category": "proxy-list",
-      "decision": "Candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
+      "decision": "Partial: proxies.json imported to sources/auto.txt. http.txt and https.txt contain whitespace-separated URI lists unsupported by the current text parser; support is tracked in gfpcom/free-proxy-list#259 and not pursued in this PR.",
       "tracking_issue": {
         "number": 248,
         "url": "https://github.com/gfpcom/free-proxy-list/issues/248"
       },
-      "source_issue": null
+      "source_issue": 259,
+      "imported_paths": [
+        "proxies.json"
+      ],
+      "duplicate_paths": [],
+      "imported_sources": [
+        {
+          "protocol": "auto",
+          "source_entry": "https://raw.githubusercontent.com/bond2bill/free-proxies/HEAD/proxies.json,json:path=$.proxies[*];uri=proxy",
+          "candidate_path": "proxies.json",
+          "imported_at": "2026-12-18T01:58:49Z"
+        }
+      ],
+      "last_reviewed_at": "2026-12-18T01:58:49Z",
+      "last_imported_at": "2026-12-18T01:58:49Z"
     },
     {
       "repository": "unredacted/ansible-role-freesocks",
@@ -2780,14 +2843,34 @@
       "candidate_paths": [
         "proxyList.txt"
       ],
-      "status": "pending",
+      "status": "partial",
       "category": "proxy-list",
-      "decision": "Candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
+      "decision": "Partial: proxyList.txt was added to sources/http.txt and sources/https.txt with the ColonURL parser because it contains untyped IP:PORT records.",
       "tracking_issue": {
         "number": 248,
         "url": "https://github.com/gfpcom/free-proxy-list/issues/248"
       },
-      "source_issue": null
+      "source_issue": null,
+      "imported_paths": [
+        "proxyList.txt"
+      ],
+      "duplicate_paths": [],
+      "imported_sources": [
+        {
+          "protocol": "http",
+          "source_entry": "https://raw.githubusercontent.com/nbox/ProxyList/HEAD/proxyList.txt,,ColonURL",
+          "candidate_path": "proxyList.txt",
+          "imported_at": "2026-12-18T01:58:49Z"
+        },
+        {
+          "protocol": "https",
+          "source_entry": "https://raw.githubusercontent.com/nbox/ProxyList/HEAD/proxyList.txt,,ColonURL",
+          "candidate_path": "proxyList.txt",
+          "imported_at": "2026-12-18T01:58:49Z"
+        }
+      ],
+      "last_reviewed_at": "2026-12-18T01:58:49Z",
+      "last_imported_at": "2026-12-18T01:58:49Z"
     },
     {
       "repository": "tom-ai-io/openai-proxy-list",
@@ -2905,14 +2988,18 @@
       "candidate_paths": [
         "servers.json"
       ],
-      "status": "pending",
+      "status": "unsupported",
       "category": "proxy-list",
-      "decision": "Candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
+      "decision": "Unsupported: servers.json is reachable complete Shadowsocks JSON server metadata, but the current JSON transformer cannot assemble canonical ss:// URIs from server, server_port, method, and password. Support is tracked in gfpcom/free-proxy-list#260 and this path is not pursued in this PR.",
       "tracking_issue": {
         "number": 249,
         "url": "https://github.com/gfpcom/free-proxy-list/issues/249"
       },
-      "source_issue": null
+      "source_issue": 260,
+      "imported_paths": [],
+      "duplicate_paths": [],
+      "imported_sources": [],
+      "last_reviewed_at": "2026-12-18T01:58:49Z"
     },
     {
       "repository": "u4mp9430m-creator/vless-subscriptions-configs-V2reyN",
@@ -2988,14 +3075,18 @@
         "root/opt/broray/config/system/server-auto-switch.json",
         "runtime/state-seed/config/system/server-auto-switch.json"
       ],
-      "status": "pending",
+      "status": "unsupported",
       "category": "proxy-list",
-      "decision": "Candidate discovered; verify reachability, content format, duplicates, and parser/transformer support before import.",
+      "decision": "Unsupported: keenetic-http-proxy.txt is router configuration text, not a proxy feed. The two server-auto-switch.json paths are disabled configuration metadata. None contain usable proxy endpoint records and will not be pursued.",
       "tracking_issue": {
         "number": 249,
         "url": "https://github.com/gfpcom/free-proxy-list/issues/249"
       },
-      "source_issue": null
+      "source_issue": null,
+      "imported_paths": [],
+      "duplicate_paths": [],
+      "imported_sources": [],
+      "last_reviewed_at": "2026-12-18T01:58:49Z"
     },
     {
       "repository": "hell-developer/v2ray-sub-tester",
@@ -3183,6 +3274,68 @@
         "url": "https://github.com/gfpcom/free-proxy-list/issues/223"
       },
       "source_issue": null
+    },
+    {
+      "repository": "MuhammadUsamaMX/Free-Proxy-Hunter",
+      "url": "https://github.com/MuhammadUsamaMX/Free-Proxy-Hunter",
+      "last_pushed_utc": "2026-12-18",
+      "candidate_paths": [
+        "proxies/all.json",
+        "proxies/all.txt",
+        "proxies/http.txt"
+      ],
+      "status": "unsupported",
+      "category": "proxy-list",
+      "decision": "Unsupported: proxies/all.json is reachable JSON metadata with a protocols array but the current JSON transformer cannot emit complete URIs for array-valued protocols; support overlaps gfpcom/free-proxy-list#227. proxies/all.txt and proxies/http.txt are reachable whitespace-separated URI lists unsupported by the current text parser; support is tracked in gfpcom/free-proxy-list#259. None are pursued in this PR.",
+      "tracking_issue": {
+        "number": 224,
+        "url": "https://github.com/gfpcom/free-proxy-list/issues/224"
+      },
+      "source_issue": 259,
+      "imported_paths": [],
+      "duplicate_paths": [],
+      "imported_sources": [],
+      "last_reviewed_at": "2026-12-18T01:58:49Z"
+    },
+    {
+      "repository": "bormaxi8080/aioproxy-check",
+      "url": "https://github.com/bormaxi8080/aioproxy-check",
+      "last_pushed_utc": "2026-12-18",
+      "candidate_paths": [
+        "proxy_list.txt"
+      ],
+      "status": "unsupported",
+      "category": "proxy-list",
+      "decision": "Unsupported: proxy_list.txt contains only repeated placeholder credentials and host values (http://login:password@host:port), not a usable proxy feed.",
+      "tracking_issue": {
+        "number": 224,
+        "url": "https://github.com/gfpcom/free-proxy-list/issues/224"
+      },
+      "source_issue": null,
+      "imported_paths": [],
+      "duplicate_paths": [],
+      "imported_sources": [],
+      "last_reviewed_at": "2026-12-18T01:58:49Z"
+    },
+    {
+      "repository": "proxyma-ai/proxyma-community",
+      "url": "https://github.com/proxyma-ai/proxyma-community",
+      "last_pushed_utc": "2026-12-18",
+      "candidate_paths": [
+        "apps/app/frontend/licenses/jassub-wasm.txt"
+      ],
+      "status": "unsupported",
+      "category": "proxy-list",
+      "decision": "Unsupported: the candidate path is license text for JASSUB WebAssembly libraries, not proxy data.",
+      "tracking_issue": {
+        "number": 224,
+        "url": "https://github.com/gfpcom/free-proxy-list/issues/224"
+      },
+      "source_issue": null,
+      "imported_paths": [],
+      "duplicate_paths": [],
+      "imported_sources": [],
+      "last_reviewed_at": "2026-12-18T01:58:49Z"
     }
   ]
 }
