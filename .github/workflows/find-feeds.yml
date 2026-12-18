@@ -21,20 +21,10 @@ jobs:
       contents: write
       issues: write
     env:
-      UPSTREAM_REPOSITORY: gfpcom/free-proxy-list
       FIND_FEEDS_ISSUE_REPOSITORY: gfpcom/free-proxy-list
-      FIND_FEEDS_SOURCE_DIR: ${{ github.workspace }}/upstream-sources/sources
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-
-      - name: Check out upstream source registry
-        uses: actions/checkout@v4
-        with:
-          repository: gfpcom/free-proxy-list
-          ref: main
-          path: upstream-sources
-          persist-credentials: false
 
       - name: Install Copilot CLI
         run: |
