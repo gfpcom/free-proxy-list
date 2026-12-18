@@ -416,3 +416,8 @@ https://raw.githubusercontent.com/v2raydog-node/free-nodes/main/clash.yaml,clash
 https://raw.githubusercontent.com/v2raydog-node/free-nodes/main/nodes.txt
 https://raw.githubusercontent.com/arg9244/V2R-Subs/master/mihomo/mix.yaml,clash
 https://raw.githubusercontent.com/AmirhosseinMahboobi/freedom-vpn-sub/main/sub.txt
+https://raw.githubusercontent.com/iddono13/proxy-list/HEAD/proxies.json,json:path=$.proxies[*];uri=url
+https://raw.githubusercontent.com/proxy-monster/free-proxy-list/HEAD/all.json,json:path=$.proxies[*];scheme=protocol;host=ip;port=port
+https://raw.githubusercontent.com/proxy-monster/free-proxy-list/HEAD/countries/AL.json,json:path=$.proxies[*];scheme=protocol;host=ip;port=port
+https://raw.githubusercontent.com/bond2bill/free-proxies/HEAD/proxies.json,json:path=$.proxies[*];uri=proxy
+https://raw.githubusercontent.com/EPODONIOSz/YUEL/HEAD/data/out/all.json,json:path=$[*];scheme=type;host=ip;port=port
