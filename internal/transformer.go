@@ -32,6 +32,9 @@ const (
 	maxCurlDepth      = 1
 	maxCurlPageCount  = 32
 	maxDOMFinderRows  = 1000
+	maxTextInputBytes = 8 << 20
+	maxTextRecords    = 100000
+	maxTextTokenBytes = 2048
 )
 
 type curlFetchResponse struct {
@@ -78,6 +81,7 @@ func init() {
 	Transformers["link"] = FromLinks
 	Transformers["list"] = FromList
 	Transformers["curl"] = FromCurl
+	Transformers["text"] = FromText
 	ProtocolFinders["uri"] = findURIProxyURLs
 	ProtocolFinders["dom"] = findDOMProxyURLs
 }
@@ -131,6 +135,109 @@ func FromMTProto(buf []byte, _ string) []byte {
 		result.WriteByte('\n')
 	}
 	return result.Bytes()
+}
+
+const (
+	textTokenLeadingPunctuation  = `("<"'`
+	textTokenTrailingPunctuation = `,;)}"'`
+)
+
+// FromText extracts proxy candidates from plain-text feeds whose records are
+// separated by whitespace rather than newlines, optionally with comment-prefixed
+// lines and labels. It emits one validated, deduplicated candidate per line so
+// the configured parser can normalize it while preserving standard URI and
+// ColonURL semantics. Oversized inputs produce no output.
+func FromText(buf []byte, _ string) []byte {
+	if len(buf) == 0 || len(buf) > maxTextInputBytes {
+		return nil
+	}
+
+	var result bytes.Buffer
+	seen := make(map[string]struct{})
+	for _, line := range strings.Split(string(buf), "\n") {
+		line = strings.TrimSpace(line)
+		if line == "" || isTextCommentLine(line) {
+			continue
+		}
+		for _, field := range strings.Fields(line) {
+			if isTextCommentLine(field) {
+				break
+			}
+			candidate, ok := normalizeTextCandidate(field)
+			if !ok || len(candidate) > maxTextTokenBytes {
+				continue
+			}
+			if _, exists := seen[candidate]; exists {
+				continue
+			}
+			seen[candidate] = struct{}{}
+			result.WriteString(candidate)
+			result.WriteByte('\n')
+			if len(seen) >= maxTextRecords {
+				return result.Bytes()
+			}
+		}
+	}
+	return result.Bytes()
+}
+
+func isTextCommentLine(token string) bool {
+	return strings.HasPrefix(token, "#") || strings.HasPrefix(token, "//") || strings.HasPrefix(token, ";")
+}
+
+func normalizeTextCandidate(field string) (string, bool) {
+	token := strings.TrimLeft(field, textTokenLeadingPunctuation)
+	token = strings.TrimRight(token, textTokenTrailingPunctuation)
+	if token == "" {
+		return "", false
+	}
+	if strings.Contains(token, "://") {
+		u, err := url.Parse(token)
+		if err != nil || u.Hostname() == "" || !isProxyScheme(strings.ToLower(u.Scheme)) {
+			return "", false
+		}
+		if port := u.Port(); port != "" {
+			portNum, err := strconv.Atoi(port)
+			if err != nil || !isTextProxyHostPort(u.Hostname(), portNum) {
+				return "", false
+			}
+		}
+		if _, err := ParseProxyURL("", token); err != nil {
+			return "", false
+		}
+		return token, true
+	}
+
+	host, portStr, err := net.SplitHostPort(token)
+	if err != nil || host == "" || !isDecimal(portStr) {
+		return "", false
+	}
+	port, err := strconv.Atoi(portStr)
+	if err != nil || !isTextProxyHostPort(host, port) {
+		return "", false
+	}
+	endpoint := net.JoinHostPort(host, strconv.Itoa(port))
+	if _, err := ParseProxyURL("http", endpoint); err != nil {
+		return "", false
+	}
+	return endpoint, true
+}
+
+// isTextProxyHostPort enforces the public-host and port-range rules that the
+// standard URI parser applies loosely or not at all, so a text feed cannot
+// emit loopback, private, or out-of-range endpoints.
+func isTextProxyHostPort(host string, port int) bool {
+	if port < 1 || port > 65535 {
+		return false
+	}
+	lower := strings.ToLower(strings.TrimSuffix(host, "."))
+	if lower == "localhost" || strings.HasSuffix(lower, ".localhost") || strings.HasSuffix(lower, ".local") {
+		return false
+	}
+	if ip := net.ParseIP(host); ip != nil {
+		return !IsLocal(ip.String()) && isPublicIP(ip)
+	}
+	return !isIPLiteralCandidate(host)
 }
 
 func FromBase64(buf []byte, _ string) []byte {
