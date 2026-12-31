@@ -39,6 +39,20 @@ For feeds that provide one `host:port:secret` record per line instead of a Teleg
 https://example.net/mtproto-records.txt,,MTProto
 ```
 
+## `text`
+
+Extracts proxy candidates from plain-text feeds whose records are separated by whitespace rather than newlines, optionally with comment-prefixed lines and labels. It splits each line on whitespace, strips surrounding punctuation, skips comment lines (`#`, `;`, `//`) and inline comments, and emits one validated, deduplicated candidate per line so the configured parser can normalize it. Supported standard proxy URIs are preserved as-is, while untyped `IP:PORT` endpoints keep the existing `ColonURL` semantics. Loopback, private, link-local, unspecified, and `localhost`/`.local` hosts, malformed values, invalid ports, and duplicates are skipped. Input is limited to 8 MiB, single candidates to 2 KiB, and output to 100,000 records.
+
+```text
+https://example.net/proxies.txt,text
+```
+
+Pair it with the `ColonURL` parser for untyped `IP:PORT` feeds:
+
+```text
+https://example.net/proxies.txt,text,ColonURL
+```
+
 ## `base64`
 
 Decodes the entire response using standard Base64. If decoding fails, it returns the original bytes unchanged, which will normally result in parser rejection. Base64URL and recursive decoding are not supported.
